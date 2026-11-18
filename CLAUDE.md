@@ -44,6 +44,7 @@ Design language: Four Seasons × Apple × Amalfi Coast. Morning light, sea, comm
 - **v5** (Typography + amber + Braňo + Maps/reviews): Oswald/Google Sans fonts, amber CTA accent, 4-keyword hero badge, text-contrast scrims, Lucide nutrition icon, Braňo's real transformation photos with Tony/British-ambassador slots, Google Maps embed + clickable review cards. See "Typography (v5)", "Amber accent (v5)", "Transformations (v5)", "Google Maps & Reviews (v5)".
 - **v5.1** (Fixes after v5): Online Coaching nutrition icon → Lucide `Salad`; Braňo wired with Before/After badges (named `transform_brano_*` keys); real Google reviews + Places API sync (`lib/reviews.ts`); Quote band and the cta2 "Váš najlepší rok…" band removed; contact subtitle reworded; untracked scratch files git-ignored. See sections below.
 - **v5.2** (Live Instagram feed): `lib/instagram.ts` server fetcher (ISR 1 h) + hover-overlay tiles, placeholders on any failure. See "Instagram Feed (v5.2)".
+- **v5.3** (Intro redesign + Braňo story modal): hero intro copy split into editorial blocks; full Braňo story (SK/EN) behind a reusable `TransformationModal`. See "Hero intro block (v5.3)" and "Transformations (v5.3)".
 - **v4.2** (Community gallery from real photos): all placeholder tiles replaced by 21 real photos
   (new restaurant-evening shoot + the gym-coaching shots), URL-safe web-sized copies, filter chips
   that hide when empty, "show more" reveal, and the lightbox restyled (frosted frame, gold/turquoise
@@ -306,9 +307,30 @@ serves them as WebP/AVIF automatically — no separate WebP files are committed;
 **Asset mapping (client-confirmed, consent confirmed): `1.jpeg` = AFTER ("Po" / "After", amber badge); `2.jpeg` and `3.jpeg` = BEFORE ("Pred" / "Before", dark badge).**
 Display order is before → after (`2, 3, 1`) — see `BRANO_PHOTOS` in `TransformationsSection.tsx`. Badge labels are `transformations.before/after` in `messages/*.json`.
 Slots 2–3 are **Tony** and **British ambassador** placeholders (gradient + person icon + "coming soon").
-**Keys are named, not numbered:** `transform_brano_name/story`, `transform_tony_*`, `transform_ambassador_*` (the old `transform_1..3_*` were removed), so stale numbered rows
+**Keys are named, not numbered:** `transform_brano_*` (see v5.3 below), `transform_tony_*`, `transform_ambassador_*` (the old `transform_1..3_*` were removed), so stale numbered rows
 in the published Sheet are never read and cannot overwrite Braňo. There was never a "Martin" — the removed placeholders were Martina / Tomáš / Katarína.
-`transform_brano_story` is **draft copy written without client input** (qualitative only: body recomposition, sustainable habits, energy — no numbers). Get it approved/replaced.
+## Hero intro block (v5.3)
+`HeroSection.tsx` no longer renders the four paragraphs as one centered wall of text. **No wording changed; every text is still its own canonical sheet key:**
+1. `hero_paragraph_1` — lead statement (`text-lg sm:text-xl font-medium`).
+2. `hero_paragraph_2` — frosted callout card (`bg-white/10 backdrop-blur-md border-white/15`, amber left rule). `splitLead()` splits the *same* string at its first sentence end:
+   the first sentence ("Nie som tréner pre každého.") becomes the card's Oswald heading, the remainder is the body. If a Sheet edit has only one sentence, the whole text is the body.
+3. `hero_paragraph_3` — shown as a caption **and** summarised by four icon pills (Lucide `UserCheck`, `Salad`, `Activity`, `Users`) from **new flat keys `hero_pill_1..4`**
+   (SK: Individuálny coaching · Výživa na mieru · Merania Visbody · Podpora & komunita). Pills are short labels, not part of the client's paragraph, so they live in their own keys.
+4. `hero_paragraph_4` — italic pull-quote with an amber left rule; `hero_welcome` — outlined amber signature badge ("Vitaj v La Bella Vita.").
+The staggered entrance delays run 0.8 → 1.25 s; the CTA button follows at 1.4 s. (`s` regex flag is not allowed by this tsconfig target — use `[\s\S]`.)
+
+## Transformations (v5.3) — Braňo story + reusable modal
+- **Sheet keys (flat, canonical, SK+EN fallbacks in `messages/*.json`):** `transform_brano_name`, `_title`, `_subtitle`, `_teaser`, `_p1`, `_p2`, `_p3`, `_result`
+  (the old `transform_brano_story` was removed). Copy is client-final (supplied 2026-11-18): "Braňo: −10 kg tuku za necelých 5 mesiacov" etc.
+  `_teaser` ("−10 kg tuku a výrazná rekompozícia postavy.", taken verbatim from the result line) is the one-liner on the page card; `_subtitle` is shown inside the modal.
+- **Card on the page** (`TransformationsSection.tsx`): Before/After photos, amber badge, the title as the headline, the teaser, and an amber **"Prečítať celý príbeh →" / "Read full story →"** button.
+  Clicking the **title**, **any photo** (opens on that photo) or the **button** opens the modal.
+- **`components/TransformationModal.tsx` (reusable):** props `story` (`TransformationStory`: `clientId, name, title, subtitle, paragraphs[{label?, text}], resultBadge, photos[{src, kind:"before"|"after", alt}]`),
+  `initialPhoto`, `onClose`, `labels`. Backdrop `fixed inset-0 z-[100] bg-black/80 backdrop-blur-md`; window `max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white`. Photo viewer: Pred/Po badges,
+  arrows, thumbnails, drag-swipe, ←/→; closes with ×, Esc or a click outside; scroll lock + focus restore; portalled into `<body>` (the `section { will-change: transform }` trap, see Lightbox).
+  Result block = amber card with a trophy icon. UI labels (`readMore, challenge, solution, consistency, result, close, prev, next, gallery, before, after`) are locked `transformations.*` strings.
+  **Adding Tony / the British ambassador:** add `transform_tony_title/subtitle/teaser/p1…/result` keys + photos, build a second `TransformationStory`, register it in `stories` in `TransformationsSection.tsx` — the modal needs no changes.
+- Tony / British ambassador are still placeholder cards ("Jeho príbeh pripravujeme.").
 
 ## Google Maps & Reviews (v5 → v5.1)
 - `GOOGLE_MAPS_URL` = https://maps.app.goo.gl/fCf8456QEMdTwamy8 (resolves to "Alessandro Kabát", Bratislava, 48.1403914, 17.1236786). Contact section embeds the

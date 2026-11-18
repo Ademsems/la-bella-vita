@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { useT, useContent } from "@/lib/i18n";
 import TiltCard from "@/components/ui/TiltCard";
 import HudHotspot from "@/components/ui/HudHotspot";
+import TransformationModal, { type TransformationStory } from "@/components/TransformationModal";
 
 // Braňo's real photos (public/transformation/Brano/). Missing file → brand gradient, never a
 // broken image. Image 1 = AFTER, images 2 and 3 = BEFORE (client-confirmed). Display order is
@@ -21,6 +22,8 @@ export default function TransformationsSection() {
   const c = useContent();
 
   const [failed, setFailed] = useState<Record<string, boolean>>({});
+  // Which story is open in the modal, and which photo it opens on
+  const [open, setOpen] = useState<{ id: string; photo: number } | null>(null);
 
   // transform_brano_* / _tony_* / _ambassador_* — named keys, so legacy numbered rows
   // (transform_1_* …) in an old published Sheet can never overwrite these profiles.
@@ -28,6 +31,26 @@ export default function TransformationsSection() {
     name: c(`transform_${id}_name`),
     story: c(`transform_${id}_story`),
   }));
+
+  // Braňo's full story — every text comes from the sheet-driven transform_brano_* keys.
+  const brano: TransformationStory = {
+    clientId: "brano",
+    name: c("transform_brano_name"),
+    title: c("transform_brano_title"),
+    subtitle: c("transform_brano_subtitle"),
+    paragraphs: [
+      { label: t("challenge"), text: c("transform_brano_p1") },
+      { label: t("solution"), text: c("transform_brano_p2") },
+      { label: t("consistency"), text: c("transform_brano_p3") },
+    ],
+    resultBadge: c("transform_brano_result"),
+    photos: BRANO_PHOTOS.map((p) => ({ src: p.src, kind: p.kind, alt: `${c("transform_brano_name")} — ${t(p.kind)}` })),
+  };
+  const stories: Record<string, TransformationStory> = { brano };
+  const modalLabels = {
+    close: t("close"), prev: t("prev"), next: t("next"),
+    before: t("before"), after: t("after"), result: t("result"), gallery: t("gallery"),
+  };
 
   const CARD_GRADIENTS = [
     "from-[#EDE4D8] to-[#d8ccbc]",
@@ -87,9 +110,12 @@ export default function TransformationsSection() {
         >
           <div className="grid grid-cols-3 gap-2 p-3 sm:p-4 lg:col-span-3">
             {BRANO_PHOTOS.map(({ src, kind }, p) => (
-              <div
+              <button
+                type="button"
                 key={src}
-                className={`relative aspect-[3/4] overflow-hidden rounded-2xl bg-gradient-to-br ${CARD_GRADIENTS[p % CARD_GRADIENTS.length]}`}
+                onClick={() => setOpen({ id: "brano", photo: p })}
+                aria-label={`${t("readMore")} — ${items[0].name}`}
+                className={`group/photo relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-2xl bg-gradient-to-br ${CARD_GRADIENTS[p % CARD_GRADIENTS.length]} focus:outline-none focus-visible:ring-2 focus-visible:ring-amber`}
               >
                 {!failed[src] && (
                   <Image
@@ -97,7 +123,7 @@ export default function TransformationsSection() {
                     alt={`${items[0].name} — ${t("photoAlt")}`}
                     fill
                     sizes="(min-width: 1024px) 20vw, 33vw"
-                    className="object-cover object-[center_top]"
+                    className="object-cover object-[center_top] transition-transform duration-700 group-hover/photo:scale-105"
                     onError={() => setFailed((f) => ({ ...f, [src]: true }))}
                   />
                 )}
@@ -109,7 +135,7 @@ export default function TransformationsSection() {
                 >
                   {t(kind)}
                 </span>
-              </div>
+              </button>
             ))}
           </div>
           <div className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-2">
@@ -119,8 +145,22 @@ export default function TransformationsSection() {
                 {c("transform_badge")}
               </span>
             </div>
-            <p className="mb-3 font-display text-3xl font-semibold text-gray-900">{items[0].name}</p>
-            <p className="font-inter text-[15px] leading-relaxed text-gray-600">{items[0].story}</p>
+            <button
+              type="button"
+              onClick={() => setOpen({ id: "brano", photo: 0 })}
+              className="mb-3 text-left font-display text-3xl font-semibold leading-tight text-gray-900 transition-colors hover:text-amber-dark focus:outline-none focus-visible:underline sm:text-4xl"
+            >
+              {c("transform_brano_title")}
+            </button>
+            <p className="font-inter text-[15px] leading-relaxed text-gray-600">{c("transform_brano_teaser")}</p>
+            <button
+              type="button"
+              onClick={() => setOpen({ id: "brano", photo: 0 })}
+              className="group btn-sheen mt-6 inline-flex w-fit items-center rounded-full bg-amber px-7 py-3 font-inter text-sm font-semibold text-gray-900 transition-all duration-300 hover:scale-105 hover:bg-amber-dark hover:shadow-lg hover:shadow-amber/30"
+            >
+              {t("readMore")}
+              <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </button>
           </div>
         </motion.div>
 
@@ -171,6 +211,13 @@ export default function TransformationsSection() {
           ); })}
         </div>
       </div>
+
+      <TransformationModal
+        story={open ? stories[open.id] ?? null : null}
+        initialPhoto={open?.photo ?? 0}
+        onClose={() => setOpen(null)}
+        labels={modalLabels}
+      />
     </section>
   );
 }

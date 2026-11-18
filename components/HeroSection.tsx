@@ -2,13 +2,29 @@
 
 import { useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { Activity, Salad, UserCheck, Users } from "lucide-react";
 import { useT, useContent } from "@/lib/i18n";
 import { HERO_VIDEO_URL } from "@/lib/config";
+
+// The four "system" pills under paragraph 3 (labels are flat sheet keys hero_pill_1..4)
+const PILLS = [
+  { key: "hero_pill_1", Icon: UserCheck },
+  { key: "hero_pill_2", Icon: Salad },
+  { key: "hero_pill_3", Icon: Activity },
+  { key: "hero_pill_4", Icon: Users },
+] as const;
+
+/** Splits "First sentence. Rest of it." at the first sentence end — no words are changed. */
+function splitLead(text: string): { lead: string; rest: string } {
+  const m = text.match(/^([\s\S]+?[.!?])\s+([\s\S]+)$/);
+  return m ? { lead: m[1], rest: m[2] } : { lead: "", rest: text };
+}
 
 export default function HeroSection() {
   const { t } = useT("hero");
   const c = useContent();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const { lead, rest } = splitLead(c("hero_paragraph_2"));
 
   const glowX = useMotionValue(50);
   const glowY = useMotionValue(50);
@@ -99,27 +115,77 @@ export default function HeroSection() {
           {c("hero_subheadline")}
         </motion.p>
 
-        {/* Body copy */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.8, ease: "easeOut" }}
-          className="max-w-2xl mx-auto mb-10 space-y-3"
-        >
-          {["hero_paragraph_1", "hero_paragraph_2", "hero_paragraph_3", "hero_paragraph_4"].map((key) => (
-            <p key={key} className="font-inter text-white/90 text-sm sm:text-base [text-shadow:0_1px_6px_rgba(0,0,0,0.4)] leading-relaxed">
-              {c(key)}
+        {/* Intro copy — editorial blocks. Every text is still its own canonical sheet key. */}
+        <div className="mx-auto mb-10 w-full max-w-3xl space-y-6 sm:space-y-8">
+          {/* 1 · Opening hook */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.8, ease: "easeOut" }}
+            className="mx-auto max-w-2xl font-inter text-lg font-medium leading-snug text-white sm:text-xl [text-shadow:0_1px_8px_rgba(0,0,0,0.4)]"
+          >
+            {c("hero_paragraph_1")}
+          </motion.p>
+
+          {/* 2 · The value shift — frosted callout; first sentence leads, the rest is the benefit list */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.95, ease: "easeOut" }}
+            className="rounded-2xl border border-white/15 border-l-amber border-l-4 bg-white/10 p-5 text-left backdrop-blur-md sm:p-6"
+          >
+            {lead && (
+              <p className="mb-2 font-display text-2xl font-semibold uppercase tracking-wide text-white sm:text-3xl">
+                {lead}
+              </p>
+            )}
+            <p className="font-inter text-[15px] leading-relaxed text-white/95 sm:text-base">{rest}</p>
+          </motion.div>
+
+          {/* 3 · The system — the sentence, then four icon pills */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 1.1, ease: "easeOut" }}
+          >
+            <p className="mx-auto mb-4 max-w-2xl font-inter text-sm leading-relaxed text-white/90 sm:text-[15px]">
+              {c("hero_paragraph_3")}
             </p>
-          ))}
-          <p className="font-heading text-white/90 text-xl italic font-light pt-2">
-            {c("hero_welcome")}
-          </p>
-        </motion.div>
+            <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {PILLS.map(({ key, Icon }) => (
+                <li
+                  key={key}
+                  className="flex flex-col items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-3 py-3.5 text-center backdrop-blur-md"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber text-gray-900">
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <span className="font-inter text-xs font-semibold leading-tight text-white sm:text-[13px]">{c(key)}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+
+          {/* 4 · Closing philosophy + signature */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 1.25, ease: "easeOut" }}
+            className="mx-auto max-w-2xl"
+          >
+            <blockquote className="border-l-2 border-amber pl-4 text-left font-inter text-base italic leading-relaxed text-white sm:text-lg">
+              {c("hero_paragraph_4")}
+            </blockquote>
+            <p className="mt-5 inline-block rounded-full border border-amber/70 bg-black/20 px-5 py-2 font-display text-sm font-medium uppercase tracking-[0.2em] text-amber backdrop-blur-sm">
+              {c("hero_welcome")}
+            </p>
+          </motion.div>
+        </div>
 
         <motion.button
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1.1, ease: "easeOut" }}
+          transition={{ duration: 0.8, delay: 1.4, ease: "easeOut" }}
           onClick={scrollToContact}
           className="group btn-sheen px-9 py-4 bg-amber text-gray-900 font-inter font-semibold text-sm tracking-wide rounded-full border border-amber hover:bg-amber-dark hover:border-amber-dark hover:scale-105 shadow-lg hover:shadow-amber/40 transition-all duration-400"
         >
