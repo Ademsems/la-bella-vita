@@ -250,7 +250,7 @@ export default function Lightbox({ images, index, onClose, onIndexChange, labels
 
           {/* Thumbnail dock — previous · active · next */}
           {count > 1 && (
-            <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-2.5 shadow-[0_8px_32px_rgba(75,198,200,0.15)] backdrop-blur-2xl sm:bottom-8">
+            <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-card border border-white/20 bg-white/10 p-2.5 shadow-[0_8px_32px_rgba(75,198,200,0.15)] backdrop-blur-2xl sm:bottom-8">
               {thumbIndexes.map((i) => {
                 const img = images[i];
                 const active = i === index;
@@ -260,14 +260,14 @@ export default function Lightbox({ images, index, onClose, onIndexChange, labels
                     onClick={() => onIndexChange(i)}
                     aria-label={img.alt}
                     aria-current={active}
-                    className={`rounded-xl transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-turquoise ${
+                    className={`rounded-card transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-turquoise ${
                       active
                         ? "beam-ring h-[76px] w-[56px]"
-                        : "h-16 w-12 opacity-60 hover:opacity-100 hover:scale-105"
+                        : "h-16 w-12 opacity-60 hover:opacity-100"
                     }`}
                   >
                     {/* The ring is drawn outside the button, so the clipping lives on this inner box */}
-                    <span className="relative block h-full w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#4BC6C8] via-[#7ED6E0] to-[#F4D7D0]">
+                    <span className="relative block h-full w-full overflow-hidden rounded-card bg-gradient-to-br from-[#4BC6C8] via-[#7ED6E0] to-[#F4D7D0]">
                       {!failed[img.src] && (
                         <Image
                           src={img.src}
