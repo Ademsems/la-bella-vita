@@ -89,7 +89,6 @@ export default function FoodEasyDietSection() {
                 <Salad className="h-6 w-6" strokeWidth={1.6} aria-hidden="true" />
               </div>
             </div>
-            <div className="absolute -bottom-5 -left-5 w-28 h-28 rounded-full bg-gold/10 -z-10" />
           </motion.div>
         </div>
       </div>

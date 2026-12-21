@@ -99,7 +99,6 @@ export default function PersonalCoachingSection() {
                 </div>
               )}
             </div>
-            <div className="absolute -bottom-5 -left-5 w-28 h-28 rounded-full bg-powder-pink/30 -z-10" />
           </motion.div>
         </div>
       </div>

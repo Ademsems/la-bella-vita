@@ -23,6 +23,9 @@ const PANELS = [
   { bg: "bg-sea", text: "text-white", muted: "text-white/80", label: "text-amber", link: "text-white hover:text-amber" },
 ] as const;
 
+// (Tailwind needs literal class strings, hence the repeated variant below.)
+// The stacking deck only runs on large AND tall screens. Cards are content-height, so on short
+// viewports a stuck card would be taller than the screen and its bottom could never be read.
 type PillarName = { italian: string; title: string };
 
 /**
@@ -80,22 +83,22 @@ function PillarCard({
   const photoRight = index % 2 === 1;
 
   return (
-    <div ref={wrapRef} className={isLast ? "" : "lg:pb-[14svh]"}>
+    <div ref={wrapRef} className={isLast ? "" : "[@media(min-width:1024px)_and_(min-height:780px)]:pb-[14svh]"}>
       {/* Sticky only from lg; below that the four cards are a plain stack */}
-      <div className="lg:sticky" style={{ top: `calc(5.5rem + ${index} * 14px)` }}>
+      <div className={"[@media(min-width:1024px)_and_(min-height:780px)]:sticky"} style={{ top: `calc(5.5rem + ${index} * 14px)` }}>
         <motion.article
           style={{ scale }}
-          className={`relative grid origin-top overflow-hidden rounded-card shadow-soft lg:h-[min(72svh,640px)] lg:grid-cols-2 ${tone.bg}`}
+          className={`relative grid origin-top overflow-hidden rounded-card shadow-soft lg:grid-cols-2 ${tone.bg}`}
         >
           {/* Photo */}
-          <div className={`relative aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto ${photoRight ? "lg:order-2" : ""}`}>
+          <div className={`relative aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[600px] ${photoRight ? "lg:order-2" : ""}`}>
             {!failed && (
               <Image
                 src={PILLAR_IMAGES[index]}
                 alt={pillar.title}
                 fill
                 sizes="(min-width: 1024px) 45vw, 100vw"
-                className="object-cover object-[center_top]"
+                className="object-cover object-[center_20%]"
                 onError={() => setFailed(true)}
               />
             )}
@@ -114,7 +117,7 @@ function PillarCard({
           <motion.div
             aria-hidden="true"
             style={{ opacity: dim }}
-            className="pointer-events-none absolute inset-0 hidden bg-ink lg:block"
+            className="pointer-events-none absolute inset-0 hidden bg-ink [@media(min-width:1024px)_and_(min-height:780px)]:block"
           />
         </motion.article>
       </div>
@@ -143,7 +146,7 @@ export default function FourPillarsSection() {
           </p>
         </motion.div>
 
-        <div className="space-y-6 lg:space-y-0">
+        <div className="space-y-6 [@media(min-width:1024px)_and_(min-height:780px)]:space-y-0">
           {Array.isArray(names) &&
             names.map((pillar, i) => (
               <PillarCard key={i} index={i} total={names.length} pillar={pillar}>

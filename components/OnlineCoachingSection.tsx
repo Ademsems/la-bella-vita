@@ -74,7 +74,6 @@ export default function OnlineCoachingSection() {
                 </div>
               )}
             </div>
-            <div className="absolute -bottom-5 -right-5 w-28 h-28 rounded-full bg-turquoise/10 -z-10" />
           </motion.div>
 
           {/* Text — right */}
