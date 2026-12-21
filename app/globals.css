@@ -15,172 +15,86 @@
     --color-gold: #C6A769;
     --color-amber: #F59E0B;
     --color-amber-dark: #D97706;
+    --color-ink: #1B2326;
+    --color-paper: #FAF6F0;
+    --color-sea: #17393B;
+  }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  body {
+    font-family: var(--font-google-sans), system-ui, sans-serif;
+    color: var(--color-ink);
+    background: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* One visible focus style for everything interactive */
+  :focus-visible {
+    outline: 2px solid var(--color-amber-dark);
+    outline-offset: 3px;
   }
 }
 
-html {
-  scroll-behavior: smooth;
+@layer components {
+  /* Oswald has no italic — stop the browser faking a slant on headings */
+  .font-display, .font-heading, .font-oswald { font-style: normal; }
+
+  /* Section eyebrow: small, sentence-case, led by a gold hairline. Gold is hairlines only. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: #2a7f81; /* turquoise darkened to pass AA on white/champagne */
+  }
+  .eyebrow::before {
+    content: "";
+    width: 2rem;
+    height: 1px;
+    background: var(--color-gold);
+  }
+
+  /* Section heading: tight, large, Oswald. The only heading style on the page. */
+  .h-section {
+    font-family: var(--font-oswald), "Arial Narrow", system-ui, sans-serif;
+    font-weight: 500;
+    font-size: clamp(2.5rem, 5.2vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+
+  /* Body copy measure */
+  .measure { max-width: 58ch; }
+
+  /* Gold hairline rule */
+  .hairline { height: 1px; background: var(--color-gold); opacity: 0.55; }
 }
 
-body {
-  font-family: var(--font-google-sans), system-ui, sans-serif;
-  color: #1a1a1a;
-  background: #ffffff;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* ── Typography helpers ─────────────────────────────────────────────────── */
-/* Oswald has no italic — stop the browser faking a slant on headings */
-.font-display, .font-heading, .font-oswald { font-style: normal; }
-
-/* ── Metallic sheen text (gold/turquoise kinetic accents) ────────────────── */
-.text-metallic {
-  background: linear-gradient(90deg, #4BC6C8 0%, #C6A769 50%, #4BC6C8 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: metallic-sheen 5s linear infinite;
-}
-@keyframes metallic-sheen {
-  to { background-position: -200% center; }
-}
-
-/* ── Luxury glassmorphism ──────────────────────────────────────────────── */
-.glass-luxury {
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 8px 32px rgba(75, 198, 200, 0.08);
-}
-
-/* ── Gold/turquoise border-beam hover (pairs with .glass-luxury cards) ──── */
-.border-beam {
-  position: relative;
-}
-.border-beam::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(120deg, transparent, var(--color-gold), var(--color-turquoise), transparent);
-  background-size: 300% 300%;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-}
-.border-beam:hover::before {
-  opacity: 1;
-  animation: border-beam-sweep 3s linear infinite;
-}
-@keyframes border-beam-sweep {
-  0%   { background-position: 0% 50%; }
-  100% { background-position: 300% 50%; }
-}
-
-/* ── Metallic sheen sweep for primary CTAs (pairs with hover:scale-105) ──── */
-.btn-sheen {
-  position: relative;
-  overflow: hidden;
-}
-.btn-sheen::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -150%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  transform: skewX(-20deg);
-  transition: left 0.7s ease;
-  pointer-events: none;
-}
-.btn-sheen:hover::after {
-  left: 150%;
-}
-
-/* ── Always-on gold/turquoise beam ring (active lightbox thumbnail) ──────────
-   Same sweep as .border-beam, but permanently running + a soft glow. The element it is
-   applied to must NOT have overflow:hidden (the ring is drawn outside its box). */
+/* Active lightbox thumbnail: a plain 2px gold ring (no animation) */
 .beam-ring {
   position: relative;
-  box-shadow: 0 0 18px rgba(75, 198, 200, 0.45), 0 0 6px rgba(198, 167, 105, 0.55);
-}
-.beam-ring::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  padding: 2px;
-  background: linear-gradient(120deg, var(--color-gold), var(--color-turquoise), var(--color-gold), var(--color-turquoise));
-  background-size: 300% 300%;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: border-beam-sweep 3s linear infinite;
-  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--color-gold);
 }
 
-/* ── 3D tilt perspective (used by components/ui/TiltCard.tsx) ───────────── */
-.tilt-perspective {
-  perspective: 1200px;
-}
-
-/* ── Film grain overlay (mounted once, globally, via GlobalEffects) ─────── */
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  opacity: 0.15;
-  pointer-events: none;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* ── Shimmer placeholder ────────────────────────────────────────────────── */
+/* Shimmer placeholder (Instagram tiles while there are no posts) */
 .shimmer-bg {
-  background: linear-gradient(
-    90deg,
-    var(--color-champagne) 25%,
-    #fdf9f5 50%,
-    var(--color-champagne) 75%
-  );
+  background: linear-gradient(90deg, var(--color-champagne) 25%, #fdf9f5 50%, var(--color-champagne) 75%);
   background-size: 200% 100%;
   animation: shimmer 2.4s infinite linear;
 }
-
-/* ── Gold underline utility ─────────────────────────────────────────────── */
-.gold-underline {
-  position: relative;
-  display: inline-block;
-}
-.gold-underline::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: -10px;
-  width: 60px;
-  height: 1px;
-  background: var(--color-gold);
-}
-
-/* ── Smooth section transitions ─────────────────────────────────────────── */
-section {
-  will-change: transform;
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-bg { animation: none; }
 }
 
 @keyframes shimmer {
   0%   { background-position: -200% 0; }
   100% { background-position:  200% 0; }
-}
-@keyframes ken-burns {
-  0%   { transform: scale(1); }
-  100% { transform: scale(1.08); }
 }
