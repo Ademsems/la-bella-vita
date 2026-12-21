@@ -4,9 +4,10 @@ import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useT, useContent } from "@/lib/i18n";
-import TiltCard from "@/components/ui/TiltCard";
+import { useReveal } from "@/components/ui/Reveal";
 
 export default function PersonalCoachingSection() {
+  const rv = useReveal();
   const { t } = useT("personalCoaching");
   const c = useContent();
   const [imgFailed, setImgFailed] = useState(false);
@@ -24,15 +25,12 @@ export default function PersonalCoachingSection() {
 
           {/* Text — left */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            {...rv}
           >
-            <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-4">
+            <p className="eyebrow mb-4">
               {t("tag")}
             </p>
-            <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900 mb-6">
+            <h2 className="h-section mb-6">
               {c("coaching_headline")}
             </h2>
 
@@ -42,7 +40,7 @@ export default function PersonalCoachingSection() {
               <p className="font-inter text-[15px] text-gray-500 leading-relaxed">{c("coaching_intro_3")}</p>
             </div>
 
-            <div className="glass-luxury rounded-2xl p-6 mb-8">
+            <div className="bg-white border border-gold/25 rounded-card p-6 mb-8">
               <p className="font-inter text-sm font-semibold text-gray-800 mb-4 uppercase tracking-[0.1em]">
                 {c("coaching_included_title")}
               </p>
@@ -62,7 +60,7 @@ export default function PersonalCoachingSection() {
 
             <button
               onClick={scrollToContact}
-              className="group btn-sheen px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-full hover:bg-amber-dark hover:scale-105 hover:shadow-lg hover:shadow-amber/30 transition-all duration-300"
+              className="group px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-card hover:bg-amber-dark transition-all duration-300"
             >
               {c("coaching_button")}
               <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>
@@ -71,15 +69,11 @@ export default function PersonalCoachingSection() {
 
           {/* Visual — right */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            {...rv}
             className="relative"
           >
-            <TiltCard
-              intensity={6}
-              className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-gradient-to-br from-[#EDE4D8] via-[#d8ccbc] to-[#c4b4a0] shadow-xl border-beam"
+            <div
+              className="relative aspect-[3/4] rounded-card overflow-hidden bg-gradient-to-br from-[#EDE4D8] via-[#d8ccbc] to-[#c4b4a0] shadow-soft"
             >
               <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/45 via-black/10 to-transparent" aria-hidden="true" />
               {!imgFailed ? (
@@ -104,7 +98,7 @@ export default function PersonalCoachingSection() {
                   </div>
                 </div>
               )}
-            </TiltCard>
+            </div>
             <div className="absolute -bottom-5 -left-5 w-28 h-28 rounded-full bg-powder-pink/30 -z-10" />
           </motion.div>
         </div>

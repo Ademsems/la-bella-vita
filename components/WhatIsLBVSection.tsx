@@ -2,8 +2,10 @@
 
 import { motion } from "framer-motion";
 import { useT, useContent } from "@/lib/i18n";
+import { useReveal } from "@/components/ui/Reveal";
 
 export default function WhatIsLBVSection() {
+  const rv = useReveal();
   const { t } = useT("whatIsLbv");
   const c = useContent();
 
@@ -15,15 +17,12 @@ export default function WhatIsLBVSection() {
       <div className="max-w-4xl mx-auto px-5 sm:px-8 text-center">
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
         >
-          <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-4">
+          <p className="eyebrow mb-4">
             {t("tag")}
           </p>
-          <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900 mb-10">
+          <h2 className="h-section mb-10">
             {t("heading")}
           </h2>
         </motion.div>
@@ -33,10 +32,7 @@ export default function WhatIsLBVSection() {
           {lines.map((line, i) => (
             <motion.p
               key={i}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.08, ease: "easeOut" }}
+              {...rv}
               className="font-heading text-2xl md:text-3xl text-gray-700 italic font-light"
             >
               {line}
@@ -46,22 +42,15 @@ export default function WhatIsLBVSection() {
 
         {/* Divider quote */}
         <motion.div
-          initial={{ opacity: 0, scaleX: 0 }}
-          whileInView={{ opacity: 1, scaleX: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
           className="flex items-center gap-4 my-10 max-w-xs mx-auto"
         >
           <div className="flex-1 h-px bg-gold/40" />
-          <span className="text-gold text-lg">✦</span>
           <div className="flex-1 h-px bg-gold/40" />
         </motion.div>
 
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+          {...rv}
           className="font-heading text-3xl md:text-4xl font-semibold text-turquoise mb-4"
         >
           {c("whatis_highlight")}
@@ -71,10 +60,7 @@ export default function WhatIsLBVSection() {
           {lines2.map((line, i) => (
             <motion.p
               key={i}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.1, ease: "easeOut" }}
+              {...rv}
               className="font-heading text-2xl md:text-3xl text-gray-700 italic font-light"
             >
               {line}
@@ -83,10 +69,7 @@ export default function WhatIsLBVSection() {
         </div>
 
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
+          {...rv}
           className="font-inter text-base text-gray-500 leading-relaxed max-w-2xl mx-auto"
         >
           {c("whatis_closing")}

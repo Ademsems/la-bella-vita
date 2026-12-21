@@ -6,9 +6,10 @@ import { motion } from "framer-motion";
 import { Salad } from "lucide-react";
 import { useT, useContent } from "@/lib/i18n";
 import { TRAINERIZE_URL } from "@/lib/config";
-import TiltCard from "@/components/ui/TiltCard";
+import { useReveal } from "@/components/ui/Reveal";
 
 export default function OnlineCoachingSection() {
+  const rv = useReveal();
   const { t } = useT("onlineCoaching");
   const c = useContent();
   const features = [1, 2, 3, 4, 5].map((n) => c(`online_chip_${n}`));
@@ -43,15 +44,11 @@ export default function OnlineCoachingSection() {
 
           {/* Visual — left */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            {...rv}
             className="relative"
           >
-            <TiltCard
-              intensity={6}
-              className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-gradient-to-br from-[#4BC6C8] via-[#3ab5b7] to-[#2a9496] shadow-xl border-beam"
+            <div
+              className="relative aspect-[3/4] rounded-card overflow-hidden bg-gradient-to-br from-[#4BC6C8] via-[#3ab5b7] to-[#2a9496] shadow-soft"
             >
               <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/45 via-black/10 to-transparent" aria-hidden="true" />
               {!imgFailed ? (
@@ -76,21 +73,18 @@ export default function OnlineCoachingSection() {
                   </div>
                 </div>
               )}
-            </TiltCard>
+            </div>
             <div className="absolute -bottom-5 -right-5 w-28 h-28 rounded-full bg-turquoise/10 -z-10" />
           </motion.div>
 
           {/* Text — right */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            {...rv}
           >
-            <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-4">
+            <p className="eyebrow mb-4">
               {t("tag")}
             </p>
-            <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900 mb-6">
+            <h2 className="h-section mb-6">
               {c("online_headline")}
             </h2>
             <p className="font-inter text-[15px] text-gray-500 leading-relaxed mb-8">
@@ -100,7 +94,7 @@ export default function OnlineCoachingSection() {
             {/* Feature pills */}
             <div className="flex flex-wrap gap-3 mb-8">
               {features.map((feat, i) => (
-                <div key={i} className="flex items-center gap-2.5 glass-luxury rounded-full px-4 py-2.5">
+                <div key={i} className="flex items-center gap-2.5 bg-white border border-gold/25 rounded-full px-4 py-2.5">
                   <span className="text-turquoise">{ICONS[i]}</span>
                   <span className="font-inter text-sm font-medium text-gray-700">{feat}</span>
                 </div>
@@ -116,7 +110,7 @@ export default function OnlineCoachingSection() {
                 href={TRAINERIZE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group btn-sheen inline-flex items-center px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-full hover:bg-amber-dark hover:scale-105 hover:shadow-lg hover:shadow-amber/30 transition-all duration-300"
+                className="group inline-flex items-center px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-card hover:bg-amber-dark transition-all duration-300"
               >
                 {c("online_button")}
                 <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>
@@ -124,7 +118,7 @@ export default function OnlineCoachingSection() {
             ) : (
               <button
                 onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
-                className="group btn-sheen px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-full hover:bg-amber-dark hover:scale-105 hover:shadow-lg hover:shadow-amber/30 transition-all duration-300"
+                className="group px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-card hover:bg-amber-dark transition-all duration-300"
               >
                 {c("online_button")}
                 <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>

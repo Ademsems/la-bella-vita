@@ -6,8 +6,10 @@ import { motion } from "framer-motion";
 import { useT, useContent } from "@/lib/i18n";
 import { Salad } from "lucide-react";
 import { EASYDIET_URL } from "@/lib/config";
+import { useReveal } from "@/components/ui/Reveal";
 
 export default function FoodEasyDietSection() {
+  const rv = useReveal();
   const { t } = useT("food");
   const c = useContent();
   const [imgFailed, setImgFailed] = useState(false);
@@ -21,15 +23,12 @@ export default function FoodEasyDietSection() {
 
           {/* Text — left */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            {...rv}
           >
-            <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-4">
+            <p className="eyebrow mb-4">
               {t("tag")}
             </p>
-            <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900 mb-6 whitespace-pre-line">
+            <h2 className="h-section mb-6 whitespace-pre-line">
               {heading}
             </h2>
             <p className="font-inter text-[15px] text-gray-500 leading-relaxed mb-5">
@@ -44,7 +43,7 @@ export default function FoodEasyDietSection() {
                 href={EASYDIET_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-full hover:bg-amber-dark hover:shadow-lg hover:shadow-amber/30 transition-all duration-300"
+                className="group inline-flex items-center px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-card hover:bg-amber-dark transition-all duration-300"
               >
                 {c("food_button")}
                 <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>
@@ -52,7 +51,7 @@ export default function FoodEasyDietSection() {
             ) : (
               <button
                 onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
-                className="group px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-full hover:bg-amber-dark hover:shadow-lg hover:shadow-amber/30 transition-all duration-300"
+                className="group px-8 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-card hover:bg-amber-dark transition-all duration-300"
               >
                 {c("food_button")}
                 <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>
@@ -62,13 +61,10 @@ export default function FoodEasyDietSection() {
 
           {/* Visual — right */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            {...rv}
             className="relative"
           >
-            <div className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-gradient-to-br from-[#f0e0c8] via-[#e8d0b0] to-[#d4b896] shadow-xl">
+            <div className="relative aspect-[3/4] rounded-card overflow-hidden bg-gradient-to-br from-[#f0e0c8] via-[#e8d0b0] to-[#d4b896] shadow-soft">
               <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/45 via-black/10 to-transparent" aria-hidden="true" />
               {!imgFailed ? (
                 <Image
@@ -89,7 +85,7 @@ export default function FoodEasyDietSection() {
                   </div>
                 </div>
               )}
-              <div className="absolute left-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/30 text-amber backdrop-blur-md shadow-lg">
+              <div className="absolute left-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/30 text-amber backdrop-blur-md shadow-soft">
                 <Salad className="h-6 w-6" strokeWidth={1.6} aria-hidden="true" />
               </div>
             </div>

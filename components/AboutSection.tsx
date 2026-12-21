@@ -2,8 +2,10 @@
 
 import { motion } from "framer-motion";
 import { useT } from "@/lib/i18n";
+import { useReveal } from "@/components/ui/Reveal";
 
 export default function AboutSection() {
+  const rv = useReveal();
   const { t } = useT("about");
 
   return (
@@ -13,16 +15,13 @@ export default function AboutSection() {
 
           {/* Portrait — left */}
           <motion.div
-            initial={{ opacity: 0, x: -48 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
+            {...rv}
             className="order-2 lg:order-1"
           >
             <div className="relative">
               {/* Main portrait placeholder */}
               <div
-                className="w-full rounded-3xl overflow-hidden shadow-xl"
+                className="w-full rounded-card overflow-hidden shadow-soft"
                 style={{ aspectRatio: "4/5" }}
               >
                 <div className="w-full h-full bg-gradient-to-br from-[#4BC6C8] via-[#7ED6E0] to-[#EDE4D8] flex items-center justify-center">
@@ -40,7 +39,7 @@ export default function AboutSection() {
               </div>
 
               {/* Floating badge */}
-              <div className="absolute -bottom-5 -right-5 bg-white rounded-2xl shadow-xl px-5 py-4 border border-champagne">
+              <div className="absolute -bottom-5 -right-5 bg-white rounded-card shadow-soft px-5 py-4 border border-champagne">
                 <p className="font-display text-3xl font-bold text-turquoise leading-none">10+</p>
                 <p className="font-inter text-xs text-gray-500 mt-1 leading-tight">rokov<br />skúseností</p>
               </div>
@@ -52,17 +51,14 @@ export default function AboutSection() {
 
           {/* Text — right */}
           <motion.div
-            initial={{ opacity: 0, x: 48 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
+            {...rv}
             className="order-1 lg:order-2"
           >
-            <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-4">
+            <p className="eyebrow mb-4">
               {t("tag")}
             </p>
 
-            <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900 leading-tight mb-2">
+            <h2 className="h-section mb-2">
               {t("heading")}
             </h2>
             <p className="font-heading text-xl italic text-gray-400 mb-8">
@@ -78,7 +74,7 @@ export default function AboutSection() {
             <div className="mt-10 flex items-center gap-4">
               <button
                 onClick={() => document.getElementById("how-i-work")?.scrollIntoView({ behavior: "smooth" })}
-                className="group px-7 py-3 bg-turquoise text-white font-inter font-semibold text-sm rounded-full hover:bg-turquoise/90 hover:shadow-lg hover:shadow-turquoise/25 transition-all duration-300"
+                className="group px-7 py-3 bg-turquoise text-white font-inter font-semibold text-sm rounded-full hover:bg-turquoise/90 transition-all duration-300"
               >
                 {t("cta")}
                 <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform">→</span>

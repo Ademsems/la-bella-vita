@@ -2,12 +2,13 @@
 
 import { motion } from "framer-motion";
 import { useT, useContent } from "@/lib/i18n";
-import TiltCard from "@/components/ui/TiltCard";
 import Counter from "@/components/ui/Counter";
+import { useReveal } from "@/components/ui/Reveal";
 
 export default function CorporateSection() {
   const { t } = useT("corporate");
   const c = useContent();
+  const rv = useReveal();
   const offerings = [1, 2, 3, 4, 5, 6].map((n) => c(`corporate_item_${n}`));
   const stats = [1, 2, 3].map((n) => ({
     val: c(`corporate_stat_${n}_num`),
@@ -15,97 +16,56 @@ export default function CorporateSection() {
   }));
 
   return (
-    <section id="corporate" className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-
-          {/* Visual — left */}
-          <motion.div
-            initial={{ opacity: 0, x: -48 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
-            <TiltCard
-              intensity={6}
-              className="relative w-full rounded-3xl overflow-hidden shadow-xl border-beam"
-              style={{ aspectRatio: "4/3" }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-[#1a3a3c] via-[#2a5a5c] to-[#3a7a7c]">
-                {/* Light ray effect */}
-                <div className="absolute inset-0 opacity-20"
-                  style={{
-                    background: "radial-gradient(ellipse at 30% 30%, #7ED6E0 0%, transparent 60%)",
-                  }}
-                />
-              </div>
-
-              <div className="absolute inset-0 flex items-end p-8">
+    <section id="corporate" className="bg-white py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-24">
+          {/* Visual — the page's one dark panel, with the stats set underneath */}
+          <motion.div {...rv}>
+            <div className="relative w-full overflow-hidden rounded-card bg-sea" style={{ aspectRatio: "4/3" }}>
+              <div className="absolute inset-0 flex items-end p-8 sm:p-10">
                 <div>
-                  <p className="font-display text-white/60 text-xs tracking-[0.25em] uppercase mb-2">
-                    Corporate Wellness
-                  </p>
-                  <h3 className="font-display text-white text-3xl font-semibold leading-tight whitespace-pre-line">
+                  <p className="mb-3 font-display text-sm tracking-[0.2em] text-white/70">Corporate Wellness</p>
+                  <h3 className="whitespace-pre-line font-display text-3xl font-medium leading-tight text-white sm:text-4xl">
                     {c("corporate_overlay")}
                   </h3>
                 </div>
               </div>
+            </div>
 
-              {/* Gold corner accent */}
-              <div className="absolute top-4 right-4 w-12 h-12 border-t border-r border-gold/60 rounded-tr-2xl" />
-            </TiltCard>
-
-            {/* Stats row */}
-            <div className="grid grid-cols-3 gap-4 mt-5">
+            {/* Stats — real values are in the markup; the counter only animates up to them */}
+            <div className="mt-8 grid grid-cols-3 border-t border-gold/50">
               {stats.map(({ val, label }, i) => (
-                <div key={i} className="glass-luxury rounded-2xl p-4 text-center">
-                  <p className="font-display text-2xl font-bold text-metallic">
+                <div key={i} className={`pt-5 ${i > 0 ? "border-l border-ink/10 pl-5" : "pr-5"}`}>
+                  <p className="font-display text-4xl font-medium leading-none tracking-[-0.01em] text-ink sm:text-5xl">
                     <Counter value={val} />
                   </p>
-                  <p className="font-inter text-[10px] text-gray-400 mt-1 leading-tight">{label}</p>
+                  <p className="mt-2 text-xs leading-snug text-ink/65">{label}</p>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          {/* Text — right */}
-          <motion.div
-            initial={{ opacity: 0, x: 48 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
-            <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-4">
-              {t("tag")}
-            </p>
+          {/* Text */}
+          <motion.div {...rv}>
+            <p className="eyebrow mb-5">{t("tag")}</p>
+            <h2 className="h-section mb-6">{c("corporate_headline")}</h2>
+            <p className="measure mb-10 text-[17px] leading-[1.7] text-ink/75">{c("corporate_body")}</p>
 
-            <h2 className="font-heading text-4xl md:text-5xl font-semibold text-gray-900 leading-tight mb-4">
-              {c("corporate_headline")}
-            </h2>
-            <p className="font-inter text-gray-500 text-[15px] leading-relaxed mb-8">
-              {c("corporate_body")}
-            </p>
-
-            {/* Offerings list */}
-            <ul className="space-y-3.5 mb-10">
+            <ul className="mb-12 border-t border-ink/10">
               {offerings.map((item, i) => (
-                <li key={i} className="flex items-start gap-3">
-                  <div className="flex-shrink-0 w-5 h-5 rounded-full bg-turquoise/10 flex items-center justify-center mt-0.5">
-                    <svg className="w-3 h-3 text-turquoise" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                    </svg>
-                  </div>
-                  <span className="font-inter text-[14px] text-gray-600 leading-relaxed">{item}</span>
+                <li key={i} className="flex items-start gap-4 border-b border-ink/10 py-3.5">
+                  <span className="mt-[0.7em] h-px w-5 shrink-0 bg-gold" aria-hidden="true" />
+                  <span className="text-[15px] leading-relaxed text-ink/80">{item}</span>
                 </li>
               ))}
             </ul>
 
             <button
               onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
-              className="group btn-sheen px-7 py-3.5 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-full hover:bg-amber-dark hover:scale-105 hover:shadow-lg hover:shadow-amber/30 transition-all duration-300"
+              className="group rounded-card bg-amber px-8 py-4 text-sm font-semibold text-gray-900 transition-colors duration-300 hover:bg-amber-dark"
             >
               {c("corporate_button")}
-              <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform">→</span>
+              <span className="ml-2 inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
             </button>
           </motion.div>
         </div>

@@ -5,11 +5,12 @@ import { useT, useContent, useI18n } from "@/lib/i18n";
 import { useState } from "react";
 import { MapPin } from "lucide-react";
 import { GOOGLE_MAPS_EMBED_URL, GOOGLE_MAPS_URL, WHATSAPP_NUMBER, WHATSAPP_BASE_URL } from "@/lib/config";
+import { useReveal } from "@/components/ui/Reveal";
 
 // TODO: Replace GOOGLE_PLACE_ID in lib/config.ts when live Google reviews are needed
 
 const FIELD_CLASS =
-  "w-full px-5 py-4 rounded-2xl border border-champagne bg-champagne/50 focus:bg-white focus:border-turquoise/50 focus:outline-none focus:ring-2 focus:ring-turquoise/20 transition-all font-inter text-[15px] text-gray-800 placeholder-gray-400";
+  "w-full px-5 py-4 rounded-card border border-champagne bg-champagne/50 focus:bg-white focus:border-turquoise/50 focus:outline-none focus:ring-2 focus:ring-turquoise/20 transition-all font-inter text-[15px] text-gray-800 placeholder-gray-400";
 
 function WhatsAppIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -20,6 +21,7 @@ function WhatsAppIcon({ className = "w-5 h-5" }: { className?: string }) {
 }
 
 export default function ContactSection() {
+  const rv = useReveal();
   const { t } = useT("contact");
   const { locale } = useI18n();
   const c = useContent();
@@ -66,16 +68,13 @@ export default function ContactSection() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
           className="text-center mb-16"
         >
-          <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-3">
+          <p className="eyebrow mb-3">
             {t("tag")}
           </p>
-          <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900">
+          <h2 className="h-section">
             {t("heading")}
           </h2>
           <p className="mt-4 font-inter text-gray-500 text-base max-w-xl mx-auto leading-relaxed">
@@ -87,10 +86,7 @@ export default function ContactSection() {
 
           {/* Form — left */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
+            {...rv}
           >
             {waUrl ? (
               <div className="flex flex-col items-center justify-center h-full py-20 text-center">
@@ -171,7 +167,7 @@ export default function ContactSection() {
                 />
                 <button
                   type="submit"
-                  className="group btn-sheen w-full py-4 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-2xl hover:bg-amber-dark hover:scale-[1.02] hover:shadow-lg hover:shadow-amber/30 transition-all duration-300 inline-flex items-center justify-center gap-2.5"
+                  className="group w-full py-4 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-card hover:bg-amber-dark transition-all duration-300 inline-flex items-center justify-center gap-2.5"
                 >
                   <WhatsAppIcon />
                   {c("contact_whatsapp_button")}
@@ -182,13 +178,10 @@ export default function ContactSection() {
 
           {/* Map — right */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
+            {...rv}
             className="flex flex-col gap-4"
           >
-            <div className="relative flex-1 rounded-3xl overflow-hidden min-h-[420px] shadow-sm border border-champagne">
+            <div className="relative flex-1 rounded-card overflow-hidden min-h-[420px] shadow-soft border border-champagne">
               {/* Placeholder sits behind the iframe, so it shows if the embed is blocked or still loading */}
               <div className="absolute inset-0 bg-gradient-to-br from-turquoise/8 to-med-blue/10 flex flex-col items-center justify-center gap-4">
                 <div className="w-14 h-14 rounded-full bg-turquoise/10 flex items-center justify-center">
@@ -214,7 +207,7 @@ export default function ContactSection() {
               href={GOOGLE_MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center justify-center gap-2 rounded-full border border-amber bg-white px-7 py-3 font-inter text-sm font-semibold text-gray-900 transition-all duration-300 hover:bg-amber hover:shadow-lg hover:shadow-amber/30"
+              className="group inline-flex items-center justify-center gap-2 rounded-full border border-amber bg-white px-7 py-3 font-inter text-sm font-semibold text-gray-900 transition-all duration-300 hover:bg-amber"
             >
               <MapPin className="h-4 w-4 text-amber-dark group-hover:text-gray-900" aria-hidden="true" />
               {t("viewOnMaps")}

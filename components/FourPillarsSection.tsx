@@ -1,20 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useT, useContent } from "@/lib/i18n";
 import { EASYDIET_URL } from "@/lib/config";
-import TiltCard from "@/components/ui/TiltCard";
+import { useReveal } from "@/components/ui/Reveal";
 
-const PILLAR_GRADIENTS = [
-  "from-[#4BC6C8] via-[#7ED6E0] to-[#a8e8eb]",
-  "from-[#f0e0c8] via-[#e8d0b0] to-[#d4b896]",
-  "from-[#F4D7D0] via-[#f0c8be] to-[#e8b4a6]",
-  "from-[#EDE4D8] via-[#e0d4c4] to-[#c8baa8]",
-];
-
-// Client-supplied photos — falls back to the gradient above if a file is ever missing
+// Client-supplied photos — a missing file falls back to the panel's own tone
 const PILLAR_IMAGES = [
   "/images/01-pohyb.jpg",
   "/images/02-vyziva.jpg",
@@ -22,21 +15,26 @@ const PILLAR_IMAGES = [
   "/images/04-nastavenie-mysle.jpg",
 ];
 
+// Panel tones: the brand's own secondary colours, with one dark panel to close the stack.
+const PANELS = [
+  { bg: "bg-white", text: "text-ink", muted: "text-ink/75", label: "text-amber-dark", link: "text-ink hover:text-amber-dark" },
+  { bg: "bg-beige", text: "text-ink", muted: "text-ink/75", label: "text-amber-dark", link: "text-ink hover:text-amber-dark" },
+  { bg: "bg-powder-pink", text: "text-ink", muted: "text-ink/75", label: "text-amber-dark", link: "text-ink hover:text-amber-dark" },
+  { bg: "bg-sea", text: "text-white", muted: "text-white/80", label: "text-amber", link: "text-white hover:text-amber" },
+] as const;
+
 type PillarName = { italian: string; title: string };
 
 /**
  * The NUTRIZIONE body (pillar_nutrition_body_2) is one sheet-editable sentence
  * that naturally mentions "EasyDiet". We turn that substring into a link at
- * render time instead of splitting the sentence into separate sheet keys —
- * keeps the CSV row a single natural paragraph for content editors.
+ * render time instead of splitting the sentence into separate sheet keys.
  */
-function renderWithEasyDietLink(text: string) {
+function renderWithEasyDietLink(text: string, linkClass: string) {
   const idx = text.indexOf("EasyDiet");
   if (idx === -1) return text;
-
   const before = text.slice(0, idx);
   const after = text.slice(idx + "EasyDiet".length);
-
   return (
     <>
       {before}
@@ -45,7 +43,7 @@ function renderWithEasyDietLink(text: string) {
           href={EASYDIET_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline underline-offset-2 text-white hover:text-gold transition-colors"
+          className={`underline underline-offset-4 transition-colors ${linkClass}`}
         >
           EasyDiet
         </a>
@@ -57,101 +55,109 @@ function renderWithEasyDietLink(text: string) {
   );
 }
 
+function PillarCard({
+  index,
+  total,
+  pillar,
+  children,
+}: {
+  index: number;
+  total: number;
+  pillar: PillarName;
+  children: React.ReactNode;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const [failed, setFailed] = useState(false);
+  const tone = PANELS[index];
+  const isLast = index === total - 1;
+
+  // As the next card slides over this one, it recedes: slightly smaller and dimmer.
+  const { scrollYProgress } = useScroll({ target: wrapRef, offset: ["start start", "end start"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [1, reduce || isLast ? 1 : 0.94]);
+  const dim = useTransform(scrollYProgress, [0, 1], [0, reduce || isLast ? 0 : 0.3]);
+
+  const photoRight = index % 2 === 1;
+
+  return (
+    <div ref={wrapRef} className={isLast ? "" : "lg:pb-[14svh]"}>
+      {/* Sticky only from lg; below that the four cards are a plain stack */}
+      <div className="lg:sticky" style={{ top: `calc(5.5rem + ${index} * 14px)` }}>
+        <motion.article
+          style={{ scale }}
+          className={`relative grid origin-top overflow-hidden rounded-card shadow-soft lg:h-[min(72svh,640px)] lg:grid-cols-2 ${tone.bg}`}
+        >
+          {/* Photo */}
+          <div className={`relative aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto ${photoRight ? "lg:order-2" : ""}`}>
+            {!failed && (
+              <Image
+                src={PILLAR_IMAGES[index]}
+                alt={pillar.title}
+                fill
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                className="object-cover object-[center_top]"
+                onError={() => setFailed(true)}
+              />
+            )}
+          </div>
+
+          {/* Text */}
+          <div className={`flex flex-col justify-center p-7 sm:p-10 lg:p-14 ${tone.text}`}>
+            <p className={`mb-3 font-display text-sm font-medium tracking-[0.2em] ${tone.label}`}>{pillar.italian}</p>
+            <h3 className="mb-6 font-display text-5xl font-medium leading-none tracking-[-0.01em] sm:text-6xl">
+              {pillar.title}
+            </h3>
+            <div className={`measure space-y-3 text-[15px] leading-[1.7] ${tone.muted}`}>{children}</div>
+          </div>
+
+          {/* Dimming veil while the next card covers this one */}
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: dim }}
+            className="pointer-events-none absolute inset-0 hidden bg-ink lg:block"
+          />
+        </motion.article>
+      </div>
+    </div>
+  );
+}
+
 export default function FourPillarsSection() {
   const { t, tRaw } = useT("pillars");
   const c = useContent();
+  const rv = useReveal();
   const names = tRaw("items") as PillarName[];
-  const [failed, setFailed] = useState<boolean[]>([false, false, false, false]);
 
-  const bodies = [
-    c("pillar_movement_body"),
-    null, // NUTRIZIONE renders its own multi-paragraph block below
-    c("pillar_community_body"),
-    c("pillar_mindset_body"),
-  ];
-
-  const markFailed = (i: number) =>
-    setFailed((prev) => prev.map((v, idx) => (idx === i ? true : v)));
+  const bodies = [c("pillar_movement_body"), null, c("pillar_community_body"), c("pillar_mindset_body")];
 
   return (
-    <section id="pillars" className="py-24 bg-champagne">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="text-center mb-16"
-        >
-          <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-3">
-            {t("tag")}
-          </p>
-          <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900">
-            {t("heading")}
-          </h2>
-          <p className="mt-4 font-inter text-gray-500 text-base max-w-xl mx-auto leading-relaxed">
+    <section id="pillars" className="bg-champagne py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <motion.div {...rv} className="mb-14 lg:mb-20 lg:grid lg:grid-cols-12 lg:items-end lg:gap-16">
+          <div className="lg:col-span-6">
+            <p className="eyebrow mb-5">{t("tag")}</p>
+            <h2 className="h-section">{t("heading")}</h2>
+          </div>
+          <p className="measure mt-6 text-lg leading-[1.7] text-ink/75 lg:col-span-5 lg:col-start-8 lg:mt-0">
             {c("pillars_tagline")}
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {Array.isArray(names) && names.map((pillar, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: i * 0.12, ease: "easeOut" }}
-            >
-              <TiltCard
-                intensity={8}
-                className="group relative h-full overflow-hidden rounded-3xl cursor-default min-h-[520px] sm:min-h-[560px] border-beam"
-              >
-                {/* Gradient fallback — always rendered underneath */}
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${PILLAR_GRADIENTS[i]} transition-transform duration-700 group-hover:scale-[1.03]`}
-                />
-
-                {/* Real photo — layered on top, hidden if it fails to load */}
-                {!failed[i] && (
-                  <Image
-                    src={PILLAR_IMAGES[i]}
-                    alt={pillar.title}
-                    fill
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover object-[center_top] transition-transform duration-700 group-hover:scale-[1.03]"
-                    onError={() => markFailed(i)}
-                  />
+        <div className="space-y-6 lg:space-y-0">
+          {Array.isArray(names) &&
+            names.map((pillar, i) => (
+              <PillarCard key={i} index={i} total={names.length} pillar={pillar}>
+                {i === 1 ? (
+                  <>
+                    <p>{c("pillar_nutrition_body_1")}</p>
+                    <p>{renderWithEasyDietLink(c("pillar_nutrition_body_2"), PANELS[1].link)}</p>
+                    <p>{c("pillar_nutrition_body_3")}</p>
+                  </>
+                ) : (
+                  <p>{bodies[i]}</p>
                 )}
-
-                <div className="absolute inset-0 rounded-3xl border border-transparent group-hover:border-gold/50 transition-all duration-500 pointer-events-none z-10" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/5" />
-
-                <div className="relative z-10 h-full flex flex-col justify-end p-7">
-                  <p className="font-display text-amber text-xs tracking-[0.25em] uppercase mb-1">
-                    {pillar.italian}
-                  </p>
-                  <h3 className="font-display text-white text-3xl font-semibold mb-3">
-                    {pillar.title}
-                  </h3>
-
-                  {/* NUTRIZIONE pillar (index 1) has 3 paragraphs incl. inline EasyDiet link */}
-                  {i === 1 ? (
-                    <div className="font-inter text-white/95 text-sm leading-relaxed space-y-2">
-                      <p>{c("pillar_nutrition_body_1")}</p>
-                      <p>{renderWithEasyDietLink(c("pillar_nutrition_body_2"))}</p>
-                      <p>{c("pillar_nutrition_body_3")}</p>
-                    </div>
-                  ) : (
-                    <p className="font-inter text-white/95 text-sm leading-relaxed">
-                      {bodies[i]}
-                    </p>
-                  )}
-                </div>
-              </TiltCard>
-            </motion.div>
-          ))}
+              </PillarCard>
+            ))}
         </div>
       </div>
     </section>
