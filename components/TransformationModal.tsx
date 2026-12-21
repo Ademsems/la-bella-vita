@@ -54,7 +54,7 @@ const SWIPE_VELOCITY = 450;
 
 const NAV_BTN =
   "flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-black/40 text-white " +
-  "backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-amber hover:text-gray-900 " +
+  "backdrop-blur-md transition-all duration-300 hover:bg-amber hover:text-gray-900 " +
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-amber";
 
 /**
@@ -145,13 +145,13 @@ export default function TransformationModal({ story, initialPhoto = 0, onClose, 
             exit={{ opacity: 0, scale: 0.95, y: 16 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-3xl border border-white/20 bg-white shadow-2xl outline-none"
+            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-card border border-white/20 bg-white shadow-soft outline-none"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label={labels.close}
-              className="sticky top-3 z-30 float-right mr-3 mt-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-900/85 text-white shadow-lg transition-colors hover:bg-amber hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+              className="sticky top-3 z-30 float-right mr-3 mt-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-900/85 text-white shadow-soft transition-colors hover:bg-amber hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -160,7 +160,7 @@ export default function TransformationModal({ story, initialPhoto = 0, onClose, 
             {photo && (
               <div className="clear-both px-4 pt-4 sm:px-6 sm:pt-6">
                 <div
-                  className="relative h-[46vh] min-h-[280px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#EDE4D8] to-[#d0e8ea] sm:h-[52vh]"
+                  className="relative h-[46vh] min-h-[280px] overflow-hidden rounded-card bg-gradient-to-br from-[#EDE4D8] to-[#d0e8ea] sm:h-[52vh]"
                   aria-label={labels.gallery}
                 >
                   <AnimatePresence mode="wait" initial={false}>
@@ -195,7 +195,7 @@ export default function TransformationModal({ story, initialPhoto = 0, onClose, 
                   </AnimatePresence>
 
                   <span
-                    className={`absolute left-3 top-3 z-10 rounded-full px-4 py-1.5 font-inter text-xs font-bold uppercase tracking-wider shadow-md backdrop-blur-sm ${badgeClass(photo.kind)}`}
+                    className={`absolute left-3 top-3 z-10 rounded-full px-4 py-1.5 font-inter text-xs font-bold uppercase tracking-wider shadow-soft backdrop-blur-sm ${badgeClass(photo.kind)}`}
                   >
                     {badge(photo.kind)}
                   </span>
@@ -222,7 +222,7 @@ export default function TransformationModal({ story, initialPhoto = 0, onClose, 
                         onClick={() => setPhotoIndex(i)}
                         aria-label={`${badge(p.kind)} ${i + 1}`}
                         aria-current={i === photoIndex}
-                        className={`relative h-20 w-16 overflow-hidden rounded-xl bg-gradient-to-br from-[#EDE4D8] to-[#d0e8ea] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber ${
+                        className={`relative h-20 w-16 overflow-hidden rounded-card bg-gradient-to-br from-[#EDE4D8] to-[#d0e8ea] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber ${
                           i === photoIndex ? "ring-2 ring-amber ring-offset-2" : "opacity-60 hover:opacity-100"
                         }`}
                       >
@@ -259,7 +259,7 @@ export default function TransformationModal({ story, initialPhoto = 0, onClose, 
                 ))}
               </div>
 
-              <div className="mt-8 flex items-start gap-4 rounded-2xl border border-amber/40 bg-amber/10 p-5">
+              <div className="mt-8 flex items-start gap-4 rounded-card border border-amber/40 bg-amber/10 p-5">
                 <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-amber text-gray-900">
                   <Trophy className="h-5 w-5" aria-hidden="true" />
                 </span>

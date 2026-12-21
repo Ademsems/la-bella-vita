@@ -2,8 +2,10 @@
 
 import { motion } from "framer-motion";
 import { useContent } from "@/lib/i18n";
+import { useReveal } from "@/components/ui/Reveal";
 
 export default function FinalCtaSection() {
+  const rv = useReveal();
   const c = useContent();
 
   const scrollToContact = () =>
@@ -23,14 +25,10 @@ export default function FinalCtaSection() {
 
       <div className="relative max-w-3xl mx-auto px-6 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
+          {...rv}
         >
           <div className="flex items-center justify-center gap-4 mb-10">
             <div className="h-px w-16 bg-gold/40" />
-            <span className="text-gold/60 text-sm">✦</span>
             <div className="h-px w-16 bg-gold/40" />
           </div>
 
@@ -52,7 +50,7 @@ export default function FinalCtaSection() {
 
           <button
             onClick={scrollToContact}
-            className="group btn-sheen px-10 py-4 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-full hover:bg-amber-dark hover:scale-105 hover:shadow-xl hover:shadow-amber/30 transition-all duration-400 border border-turquoise/0 hover:border-turquoise"
+            className="group px-10 py-4 bg-amber text-gray-900 font-inter font-semibold text-sm rounded-card hover:bg-amber-dark transition-all duration-400 border border-turquoise/0 hover:border-turquoise"
           >
             {c("finalcta_button")}
             <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useT, useContent, useI18n } from "@/lib/i18n";
 import { GOOGLE_MAPS_URL } from "@/lib/config";
 import type { ReviewsData } from "@/lib/reviews";
+import { useReveal } from "@/components/ui/Reveal";
 
 /** "6 months ago" / "pred 6 mesiacmi" from an ISO date, in the visitor's language. */
 function relativeTime(iso: string | null, locale: string): string {
@@ -38,6 +39,7 @@ function Stars({ count }: { count: number }) {
 // Data comes from lib/reviews.ts (live Google Places data, or the curated real reviews).
 // Every card links to the verified Google Maps listing.
 export default function TestimonialsSection({ data }: { data: ReviewsData }) {
+  const rv = useReveal();
   const { t } = useT("testimonials");
   const { locale } = useI18n();
   const c = useContent();
@@ -48,16 +50,13 @@ export default function TestimonialsSection({ data }: { data: ReviewsData }) {
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
           className="text-center mb-14"
         >
-          <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-3">
+          <p className="eyebrow mb-3">
             {t("tag")}
           </p>
-          <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900">
+          <h2 className="h-section">
             {t("heading")}
           </h2>
           <p className="mt-4 font-inter text-gray-600 text-base max-w-xl mx-auto leading-relaxed">
@@ -70,7 +69,7 @@ export default function TestimonialsSection({ data }: { data: ReviewsData }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("ratingLabel")}
-            className="mt-6 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-amber/40 bg-white px-5 py-2.5 shadow-sm transition-all hover:border-amber hover:shadow-md"
+            className="mt-6 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-amber/40 bg-white px-5 py-2.5 shadow-soft transition-all hover:border-amber hover:shadow-soft"
           >
             <span className="font-display text-2xl font-semibold text-gray-900">
               {data.rating.toFixed(1).replace(".", lang === "sk" ? "," : ".")}
@@ -83,7 +82,7 @@ export default function TestimonialsSection({ data }: { data: ReviewsData }) {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {data.reviews.map((review, i) => {
+          {data.reviews.map((review) => {
             const when = relativeTime(review.date, locale);
             return (
               <motion.a
@@ -92,11 +91,8 @@ export default function TestimonialsSection({ data }: { data: ReviewsData }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${review.author} — ${t("googleLabel")} — ${t("viewOnGoogle")}`}
-                initial={{ opacity: 0, y: 32 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: Math.min(i, 5) * 0.1, ease: "easeOut" }}
-                className="group flex flex-col bg-white rounded-3xl p-7 sm:p-8 shadow-sm border border-champagne hover:border-amber/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+                {...rv}
+                className="group flex flex-col bg-white rounded-card p-7 sm:p-8 shadow-soft border border-champagne hover:border-amber/50 hover:-translate-y-1 transition-all duration-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber"
               >
                 <div className="flex items-center justify-between mb-5">
                   <Stars count={review.rating} />

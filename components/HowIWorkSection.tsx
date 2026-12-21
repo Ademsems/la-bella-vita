@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useT } from "@/lib/i18n";
+import { useReveal } from "@/components/ui/Reveal";
 
 const STEP_ICONS = [
   // Handshake / meeting
@@ -27,6 +28,7 @@ const STEP_ICONS = [
 ];
 
 export default function HowIWorkSection() {
+  const rv = useReveal();
   const { t, tRaw } = useT("howIWork");
   const steps = tRaw("steps") as { title: string; desc: string }[];
 
@@ -35,16 +37,13 @@ export default function HowIWorkSection() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
           className="text-center mb-16"
         >
-          <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-3">
+          <p className="eyebrow mb-3">
             {t("tag")}
           </p>
-          <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900">
+          <h2 className="h-section">
             {t("heading")}
           </h2>
           <p className="mt-4 font-inter text-gray-500 text-base max-w-xl mx-auto leading-relaxed">
@@ -56,11 +55,8 @@ export default function HowIWorkSection() {
           {Array.isArray(steps) && steps.map((step, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 36 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: i * 0.12, ease: "easeOut" }}
-              className="group relative bg-champagne rounded-3xl p-8 hover:bg-beige hover:shadow-lg hover:-translate-y-1 transition-all duration-400 border border-transparent hover:border-gold/20"
+              {...rv}
+              className="group relative bg-champagne rounded-card p-8 hover:bg-beige hover:-translate-y-1 transition-all duration-400 border border-transparent hover:border-gold/20"
             >
               {/* Step number — faint behind */}
               <span className="absolute top-5 right-6 font-display text-6xl font-bold text-beige group-hover:text-champagne transition-colors select-none leading-none">
@@ -68,7 +64,7 @@ export default function HowIWorkSection() {
               </span>
 
               {/* Icon */}
-              <div className="relative w-14 h-14 rounded-2xl bg-white flex items-center justify-center mb-6 text-turquoise shadow-sm group-hover:shadow-turquoise/20 group-hover:scale-110 transition-all duration-300">
+              <div className="relative w-14 h-14 rounded-card bg-white flex items-center justify-center mb-6 text-turquoise shadow-soft group-hover:shadow-turquoise/20 group-hover:scale-110 transition-all duration-300">
                 {STEP_ICONS[i]}
               </div>
 

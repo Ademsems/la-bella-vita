@@ -2,52 +2,32 @@
 
 import { motion } from "framer-motion";
 import { useContent } from "@/lib/i18n";
+import { useReveal } from "@/components/ui/Reveal";
 
 interface Props {
   variant: "cta1" | "cta2";
 }
 
-const BAND_GRADIENTS = {
-  cta1: "from-[#4BC6C8] via-[#5dcfd1] to-[#7ED6E0]",
-  cta2: "from-[#3a9ea0] via-[#4BC6C8] to-[#7ED6E0]",
-};
-
 export default function CtaBand({ variant }: Props) {
+  const rv = useReveal();
   const c = useContent();
   const line = c(`${variant}_line`);
   const button = c(`${variant}_button`);
 
   return (
-    <section className="relative overflow-hidden py-20">
-      {/* Background */}
-      <div className={`absolute inset-0 bg-gradient-to-r ${BAND_GRADIENTS[variant]}`} />
-
-      {/* Subtle texture layer */}
-      <div className="absolute inset-0 opacity-10"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 20% 50%, #F5EFE6 0%, transparent 50%), radial-gradient(circle at 80% 50%, #F4D7D0 0%, transparent 50%)",
-        }}
-      />
-
-      {/* Gold top border */}
-      <div className="absolute top-0 inset-x-0 h-px bg-gold/30" />
-      <div className="absolute bottom-0 inset-x-0 h-px bg-gold/30" />
+    <section className="relative bg-sea py-24 lg:py-28">
 
       <div className="relative max-w-3xl mx-auto px-6 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
         >
-          <p className="font-heading text-3xl sm:text-4xl md:text-5xl italic text-white font-light mb-8 leading-snug">
+          <p className="font-display text-4xl sm:text-5xl md:text-6xl font-light text-white mb-10 leading-[1.05] tracking-[-0.01em]">
             {line}
           </p>
 
           <button
             onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
-            className="group btn-sheen px-9 py-4 bg-amber text-gray-900 font-inter font-semibold text-sm tracking-wide rounded-full border border-amber hover:bg-amber-dark hover:border-amber-dark hover:scale-105 shadow-xl hover:shadow-amber/30 transition-all duration-400"
+            className="group px-9 py-4 bg-amber text-gray-900 font-inter font-semibold text-sm tracking-wide rounded-card border border-amber hover:bg-amber-dark hover:border-amber-dark shadow-soft transition-all duration-400"
           >
             {button}
             <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>

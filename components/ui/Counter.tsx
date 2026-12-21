@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate, useInView } from "framer-motion";
+import { animate, useInView, useReducedMotion } from "framer-motion";
 
 interface CounterProps {
   value: string;
@@ -10,35 +10,38 @@ interface CounterProps {
 }
 
 /**
- * Scroll-triggered count-up for stat tiles. Content is sheet-driven free text
- * (e.g. "50+", "98%", "10 rokov"), so this parses the first numeric run and
- * animates just that, keeping any prefix/suffix text intact. Values with no
- * numeric run render as-is — never throws on unexpected sheet content.
+ * Stat count-up. The real value is always in the markup (SSR, no JS, reduced motion).
+ * Only once the stat scrolls into view does it count up to that value from 0 — never the
+ * other way round. Sheet content is free text ("50+", "98%", "−40%"), so the first numeric
+ * run is animated and any prefix/suffix is kept as-is.
  */
-export default function Counter({ value, className = "", duration = 1.6 }: CounterProps) {
+export default function Counter({ value, className = "", duration = 1.4 }: CounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-10% 0px" });
-  const match = value.match(/[\d.]+/);
-  const [display, setDisplay] = useState(match ? value.replace(match[0], "0") : value);
+  const reduce = useReducedMotion();
+  const [display, setDisplay] = useState(value);
 
   useEffect(() => {
-    if (!isInView || !match) return;
-    const num = parseFloat(match[0]);
+    if (!isInView || reduce) return;
+    const match = value.match(/\d+(?:[.,]\d+)?/);
+    if (!match) return;
+    const num = parseFloat(match[0].replace(",", "."));
+    const decimals = /[.,](\d+)/.exec(match[0])?.[1].length ?? 0;
     const prefix = value.slice(0, match.index);
     const suffix = value.slice((match.index ?? 0) + match[0].length);
-    const isInt = Number.isInteger(num);
-
     const controls = animate(0, num, {
       duration,
       ease: "easeOut",
       onUpdate(v) {
-        const formatted = isInt ? Math.round(v).toString() : v.toFixed(1);
-        setDisplay(`${prefix}${formatted}${suffix}`);
+        const shown = decimals ? v.toFixed(decimals) : Math.round(v).toString();
+        setDisplay(`${prefix}${shown}${suffix}`);
+      },
+      onComplete() {
+        setDisplay(value);
       },
     });
     return () => controls.stop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isInView]);
+  }, [isInView, reduce, value, duration]);
 
   return (
     <span ref={ref} className={className}>

@@ -4,9 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useT, useContent } from "@/lib/i18n";
-import TiltCard from "@/components/ui/TiltCard";
-import HudHotspot from "@/components/ui/HudHotspot";
 import TransformationModal, { type TransformationStory } from "@/components/TransformationModal";
+import { useReveal } from "@/components/ui/Reveal";
 
 // Braňo's real photos (public/transformation/Brano/). Missing file → brand gradient, never a
 // broken image. Image 1 = AFTER, images 2 and 3 = BEFORE (client-confirmed). Display order is
@@ -18,6 +17,7 @@ const BRANO_PHOTOS = [
 ] as const;
 
 export default function TransformationsSection() {
+  const rv = useReveal();
   const { t } = useT("transformations");
   const c = useContent();
 
@@ -63,16 +63,13 @@ export default function TransformationsSection() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
           className="text-center mb-8"
         >
-          <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-3">
+          <p className="eyebrow mb-3">
             {t("tag")}
           </p>
-          <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900 mb-5">
+          <h2 className="h-section mb-5">
             {t("heading")}
           </h2>
           <p className="font-heading text-2xl italic text-gray-600 font-light">{c("transform_tagline")}</p>
@@ -83,11 +80,8 @@ export default function TransformationsSection() {
 
         {/* Visbody paragraph */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
-          className="max-w-3xl mx-auto mb-14 bg-white rounded-2xl p-6 border border-champagne shadow-sm"
+          {...rv}
+          className="max-w-3xl mx-auto mb-14 bg-white rounded-card p-6 border border-champagne shadow-soft"
         >
           <div className="flex items-center gap-3 mb-3">
             <div className="w-2 h-2 rounded-full bg-turquoise" />
@@ -102,11 +96,8 @@ export default function TransformationsSection() {
 
         {/* Featured — Braňo (items[0]) with his real photos */}
         <motion.div
-          initial={{ opacity: 0, y: 36 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="mb-7 grid grid-cols-1 lg:grid-cols-5 overflow-hidden rounded-3xl border border-champagne bg-white shadow-sm hover:border-gold/30 hover:shadow-xl transition-all duration-500"
+          {...rv}
+          className="mb-7 grid grid-cols-1 lg:grid-cols-5 overflow-hidden rounded-card border border-champagne bg-white shadow-soft hover:border-gold/30 transition-all duration-500"
         >
           <div className="grid grid-cols-3 gap-2 p-3 sm:p-4 lg:col-span-3">
             {BRANO_PHOTOS.map(({ src, kind }, p) => (
@@ -115,7 +106,7 @@ export default function TransformationsSection() {
                 key={src}
                 onClick={() => setOpen({ id: "brano", photo: p })}
                 aria-label={`${t("readMore")} — ${items[0].name}`}
-                className={`group/photo relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-2xl bg-gradient-to-br ${CARD_GRADIENTS[p % CARD_GRADIENTS.length]} focus:outline-none focus-visible:ring-2 focus-visible:ring-amber`}
+                className={`group/photo relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-card bg-gradient-to-br ${CARD_GRADIENTS[p % CARD_GRADIENTS.length]} focus:outline-none focus-visible:ring-2 focus-visible:ring-amber`}
               >
                 {!failed[src] && (
                   <Image
@@ -123,13 +114,13 @@ export default function TransformationsSection() {
                     alt={`${items[0].name} — ${t("photoAlt")}`}
                     fill
                     sizes="(min-width: 1024px) 20vw, 33vw"
-                    className="object-cover object-[center_top] transition-transform duration-700 group-hover/photo:scale-105"
+                    className="object-cover object-[center_top] transition-transform duration-700"
                     onError={() => setFailed((f) => ({ ...f, [src]: true }))}
                   />
                 )}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                 <span
-                  className={`absolute left-2 top-2 rounded-full px-3 py-1 font-inter text-[10px] font-bold uppercase tracking-wider shadow-md sm:text-[11px] ${
+                  className={`absolute left-2 top-2 rounded-full px-3 py-1 font-inter text-[10px] font-bold uppercase tracking-wider shadow-soft sm:text-[11px] ${
                     kind === "after" ? "bg-amber text-gray-900" : "bg-black/60 text-white backdrop-blur-sm"
                   }`}
                 >
@@ -156,7 +147,7 @@ export default function TransformationsSection() {
             <button
               type="button"
               onClick={() => setOpen({ id: "brano", photo: 0 })}
-              className="group btn-sheen mt-6 inline-flex w-fit items-center rounded-full bg-amber px-7 py-3 font-inter text-sm font-semibold text-gray-900 transition-all duration-300 hover:scale-105 hover:bg-amber-dark hover:shadow-lg hover:shadow-amber/30"
+              className="group mt-6 inline-flex w-fit items-center rounded-full bg-amber px-7 py-3 font-inter text-sm font-semibold text-gray-900 transition-all duration-300 hover:bg-amber-dark"
             >
               {t("readMore")}
               <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
@@ -164,51 +155,16 @@ export default function TransformationsSection() {
           </div>
         </motion.div>
 
-        {/* Slots for upcoming transformations (Tony, British ambassador) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-          {items.slice(1).map((item, j) => { const i = j + 1; return (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 36 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: i * 0.14, ease: "easeOut" }}
-            >
-              <TiltCard
-                intensity={6}
-                className="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500 border border-champagne hover:border-gold/30 border-beam"
-              >
-                {/* Photo placeholder */}
-                <div className={`h-64 bg-gradient-to-br ${CARD_GRADIENTS[i]} relative overflow-hidden`}>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-16 h-16 rounded-full bg-white/40 mx-auto flex items-center justify-center">
-                      <svg className="w-8 h-8 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                    </div>
-                  </div>
-                  <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1.5 flex items-center gap-1.5 shadow-sm">
-                    <div className="w-2 h-2 rounded-full bg-amber" />
-                    <span className="font-inter text-[10px] font-semibold text-gray-700 tracking-wide">
-                      {c("transform_badge")}
-                    </span>
-                  </div>
-                  {/* HUD hotspot — expands into the transformation's detail on hover/tap */}
-                  <HudHotspot
-                    label={item.name}
-                    detail={item.story}
-                    style={{ left: "14px", bottom: "14px" }}
-                  />
-                </div>
-
-                <div className="p-7">
-                  <p className="font-display text-lg font-semibold text-gray-900 mb-3">{item.name}</p>
-                  <p className="font-inter text-[14px] text-gray-500 leading-relaxed">{item.story}</p>
-                </div>
-              </TiltCard>
+        {/* Upcoming transformations (Tony, British ambassador) — quiet, intentional, text only.
+            The client still owes these two stories + photos. */}
+        <div className="grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
+          {items.slice(1).map((item, i) => (
+            <motion.div key={i} {...rv} className="border-t border-gold/60 pt-6">
+              <p className="mb-2 text-sm text-ink/55">{c("transform_badge")}</p>
+              <p className="mb-3 font-display text-3xl font-medium leading-tight tracking-[-0.01em] text-ink">{item.name}</p>
+              <p className="measure text-[15px] leading-[1.7] text-ink/65">{item.story}</p>
             </motion.div>
-          ); })}
+          ))}
         </div>
       </div>
 

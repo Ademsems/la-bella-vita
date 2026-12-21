@@ -7,6 +7,7 @@ import { Play } from "lucide-react";
 import { useT, useContent } from "@/lib/i18n";
 import { INSTAGRAM_USERNAME } from "@/lib/config";
 import type { IgPost } from "@/lib/instagram";
+import { useReveal } from "@/components/ui/Reveal";
 
 // Posts are fetched on the server (lib/instagram.ts, ISR 1 h) and passed in. An empty list —
 // no token, expired token, API error — renders the shimmer placeholder tiles instead.
@@ -34,7 +35,7 @@ const TILE_GRADIENTS = [
 function ShimmerTile({ index }: { index: number }) {
   return (
     <div
-      className={`aspect-square rounded-2xl bg-gradient-to-br ${TILE_GRADIENTS[index % TILE_GRADIENTS.length]} shimmer-bg relative overflow-hidden group hover:scale-[1.02] transition-transform duration-400 cursor-default`}
+      className={`aspect-square rounded-card bg-gradient-to-br ${TILE_GRADIENTS[index % TILE_GRADIENTS.length]} shimmer-bg relative overflow-hidden group transition-transform duration-400 cursor-default`}
     >
       <div className="absolute inset-0 flex items-center justify-center">
         <svg className="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,12 +44,13 @@ function ShimmerTile({ index }: { index: number }) {
             d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zM17.5 6.5h.01" />
         </svg>
       </div>
-      <div className="absolute inset-0 rounded-2xl border border-transparent group-hover:border-gold/30 transition-all duration-400 pointer-events-none" />
+      <div className="absolute inset-0 rounded-card border border-transparent group-hover:border-gold/30 transition-all duration-400 pointer-events-none" />
     </div>
   );
 }
 
 export default function InstagramSection({ posts }: { posts: IgPost[] }) {
+  const rv = useReveal();
   const { t } = useT("instagram");
   const c = useContent();
   const [failed, setFailed] = useState<Record<string, boolean>>({});
@@ -60,16 +62,13 @@ export default function InstagramSection({ posts }: { posts: IgPost[] }) {
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
           className="text-center mb-12"
         >
-          <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-3">
+          <p className="eyebrow mb-3">
             {t("tag")}
           </p>
-          <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900">
+          <h2 className="h-section">
             {t("heading")}
           </h2>
           <p className="mt-4 font-inter text-gray-500 text-base max-w-xl mx-auto leading-relaxed">
@@ -83,10 +82,7 @@ export default function InstagramSection({ posts }: { posts: IgPost[] }) {
             ? Array.from({ length: 6 }).map((_, i) => (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.07 }}
+                  {...rv}
                 >
                   <ShimmerTile index={i} />
                 </motion.div>
@@ -98,11 +94,8 @@ export default function InstagramSection({ posts }: { posts: IgPost[] }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Instagram${post.caption ? ` — ${post.caption.slice(0, 80)}` : ""}`}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.07 }}
-                  className={`group relative block aspect-square overflow-hidden rounded-2xl bg-gradient-to-br ${TILE_GRADIENTS[i % TILE_GRADIENTS.length]} shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-amber`}
+                  {...rv}
+                  className={`group relative block aspect-square overflow-hidden rounded-card bg-gradient-to-br ${TILE_GRADIENTS[i % TILE_GRADIENTS.length]} shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-amber`}
                 >
                   {!failed[post.id] ? (
                     <Image
@@ -110,7 +103,7 @@ export default function InstagramSection({ posts }: { posts: IgPost[] }) {
                       alt={post.caption ? post.caption.slice(0, 120) : "Instagram"}
                       fill
                       sizes="(min-width: 768px) 33vw, 50vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105"
+                      className="object-cover transition-transform duration-700 ease-out group-focus-visible:scale-105"
                       onError={() => markFailed(post.id)}
                       // The error can fire before React hydrates (onError then never runs), so also
                       // check on mount for an image that already finished loading with no pixels.
@@ -142,7 +135,7 @@ export default function InstagramSection({ posts }: { posts: IgPost[] }) {
                       </p>
                     )}
                   </div>
-                  <div className="pointer-events-none absolute inset-0 z-[6] rounded-2xl border border-transparent transition-colors duration-500 group-hover:border-gold/50" />
+                  <div className="pointer-events-none absolute inset-0 z-[6] rounded-card border border-transparent transition-colors duration-500 group-hover:border-gold/50" />
                 </motion.a>
               ))
           }
@@ -150,10 +143,7 @@ export default function InstagramSection({ posts }: { posts: IgPost[] }) {
 
         {/* Follow CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
+          {...rv}
           className="text-center mt-8"
         >
           <a

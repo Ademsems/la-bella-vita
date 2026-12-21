@@ -26,7 +26,7 @@ export default function Footer() {
 
           <div>
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-turquoise to-med-blue flex items-center justify-center shadow-md">
+              <div className="w-10 h-10 rounded-card bg-sea flex items-center justify-center shadow-soft">
                 <span className="text-white font-bold text-xs tracking-[0.15em] font-inter">LBV</span>
               </div>
               <span className="font-display text-xl font-semibold">La Bella Vita</span>

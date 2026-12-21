@@ -33,7 +33,7 @@ export default function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled ? "bg-white/95 backdrop-blur-md shadow-sm" : "bg-transparent"
+        scrolled ? "bg-paper/95 backdrop-blur-md shadow-soft" : "bg-transparent"
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between h-16">
@@ -44,7 +44,7 @@ export default function Navbar() {
           aria-label="La Bella Vita — home"
           className="flex-shrink-0 group"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-turquoise to-med-blue flex items-center justify-center shadow-md group-hover:shadow-turquoise/40 group-hover:scale-105 transition-all duration-300">
+          <div className="w-10 h-10 rounded-card bg-sea flex items-center justify-center">
             <span className="text-white font-bold text-xs tracking-[0.15em] font-inter">LBV</span>
           </div>
         </button>
@@ -56,7 +56,7 @@ export default function Navbar() {
               key={key}
               onClick={() => scrollTo(id)}
               className={`text-[13px] font-medium tracking-wide transition-colors duration-200 hover:text-turquoise ${
-                scrolled ? "text-gray-700" : "text-white/90"
+                "text-ink/80"
               }`}
             >
               {t(key)}
@@ -68,22 +68,14 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setLocale(locale === "sk" ? "en" : "sk")}
-            className={`text-[11px] font-semibold tracking-widest px-3 py-1.5 rounded-full border transition-all duration-300 hover:scale-105 ${
-              scrolled
-                ? "border-turquoise text-turquoise hover:bg-turquoise hover:text-white"
-                : "border-white/70 text-white hover:bg-white hover:text-turquoise"
-            }`}
+            className="text-[11px] font-semibold tracking-widest px-3 py-1.5 rounded-card border transition-colors duration-300 border-ink/30 text-ink hover:bg-ink hover:text-white"
           >
             {locale === "sk" ? "EN" : "SK"}
           </button>
 
           <button
             onClick={() => scrollTo("contact")}
-            className={`hidden sm:block text-[13px] font-semibold px-5 py-2 rounded-full border transition-all duration-300 hover:scale-105 ${
-              scrolled
-                ? "bg-amber text-gray-900 border-amber hover:bg-amber-dark hover:border-amber-dark hover:shadow-lg hover:shadow-amber/30"
-                : "bg-white/10 backdrop-blur-sm text-white border-white/50 hover:bg-white hover:text-turquoise"
-            }`}
+            className={`hidden sm:block text-[13px] font-semibold px-5 py-2 rounded-card border transition-colors duration-300 bg-amber text-gray-900 border-amber hover:bg-amber-dark hover:border-amber-dark`}
           >
             {t("book")}
           </button>
@@ -91,7 +83,7 @@ export default function Navbar() {
           {/* Hamburger */}
           <button
             onClick={() => setOpen(!open)}
-            className={`xl:hidden p-1.5 ${scrolled ? "text-gray-700" : "text-white"}`}
+            className="xl:hidden p-1.5 text-ink"
             aria-label="Toggle menu"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,7 +110,7 @@ export default function Navbar() {
           ))}
           <button
             onClick={() => scrollTo("contact")}
-            className="mt-3 py-3 bg-amber text-gray-900 font-semibold rounded-full text-sm hover:bg-amber-dark transition-colors"
+            className="mt-3 py-3 bg-amber text-gray-900 font-semibold rounded-card text-sm hover:bg-amber-dark transition-colors"
           >
             {t("book")}
           </button>

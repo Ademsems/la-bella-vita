@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/lib/i18n";
 import { useState } from "react";
+import { useReveal } from "@/components/ui/Reveal";
 
 type Category = string;
 
@@ -33,6 +34,7 @@ const TILE_GRADIENTS = [
 ];
 
 export default function EventsSection() {
+  const rv = useReveal();
   const { t, tRaw } = useT("events");
   const filters = tRaw("filters") as string[];
   const [active, setActive] = useState<string>(filters[0] ?? "Všetko");
@@ -51,16 +53,13 @@ export default function EventsSection() {
 
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
           className="text-center mb-12"
         >
-          <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-3">
+          <p className="eyebrow mb-3">
             {t("tag")}
           </p>
-          <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900">
+          <h2 className="h-section">
             {t("heading")}
           </h2>
           <p className="mt-4 font-inter text-gray-500 text-base max-w-xl mx-auto leading-relaxed">
@@ -76,7 +75,7 @@ export default function EventsSection() {
               onClick={() => setActive(f)}
               className={`font-inter text-sm px-5 py-2 rounded-full border transition-all duration-250 ${
                 active === f
-                  ? "bg-turquoise text-white border-turquoise shadow-sm"
+                  ? "bg-turquoise text-white border-turquoise shadow-soft"
                   : "bg-white text-gray-600 border-champagne hover:border-turquoise/50 hover:text-turquoise"
               }`}
             >
@@ -99,7 +98,7 @@ export default function EventsSection() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.4, ease: "easeOut", delay: i * 0.05 }}
-                className={`break-inside-avoid rounded-2xl overflow-hidden shimmer-bg group cursor-default hover:scale-[1.02] transition-transform duration-400 ${
+                className={`break-inside-avoid rounded-card overflow-hidden shimmer-bg group cursor-default transition-transform duration-400 ${
                   tile.tall ? "h-64" : "h-44"
                 }`}
               >
@@ -123,7 +122,7 @@ export default function EventsSection() {
                   </div>
 
                   {/* Gold border on hover */}
-                  <div className="absolute inset-0 rounded-2xl border border-transparent group-hover:border-gold/40 transition-all duration-400 pointer-events-none" />
+                  <div className="absolute inset-0 rounded-card border border-transparent group-hover:border-gold/40 transition-all duration-400 pointer-events-none" />
                 </div>
               </motion.div>
             ))}

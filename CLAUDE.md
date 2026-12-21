@@ -50,6 +50,12 @@ Design language: Four Seasons × Apple × Amalfi Coast. Morning light, sea, comm
   that hide when empty, "show more" reveal, and the lightbox restyled (frosted frame, gold/turquoise
   arrows, beam-ring dock, neighbour preloading). Camera originals are git-ignored.
 
+- **v6** (Cinematic unslop + client edits, PR `design/cinematic-unslop`): hero rebuilt around Alessandro's portrait
+  (`00-hero-alessandro.jpg`, the old My Story photo); new bench/dumbbell photo is now My Story (`05-moj-pribeh.jpg`);
+  🍋 removed from `hero_button` (JSON + render-time strip, because the live Sheet cell still has it); hero text given real
+  rhythm; the whole v4 "luxury motion" layer removed; Pillars became a sticky stacking deck; tokens consolidated.
+  See "Design system (v6)" and `DESIGN.md`.
+
 ## Section Order (v3, updated v5.1 — Quote band and the "best year" CTA band removed)
 0. Navbar
 1. Hero (video + gradient fallback, full client copy)
@@ -162,51 +168,23 @@ fallback.
   if sheet edits ever stop showing up on the site again, check the actual CSV headers
   first (`curl` the published CSV URL) before assuming it's a caching or fetch issue.
 
-## Luxury Motion Pass (v4)
-
-Ambient, motion-heavy visual layer added on top of the existing brand palette and
-graceful-degradation rules. Nothing here changes copy, images, or the sheet-driven
-content layer — purely presentational.
-
-**New shared components (`components/ui/`):**
-- `TiltCard.tsx` — pointer-driven 3D tilt (`rotateX`/`rotateY` + `scale: 1.02`) via
-  framer-motion `useMotionValue`/`useSpring`. Wraps a card's *visual* content; keep the
-  existing scroll-entrance `motion.div` (`whileInView`) as the outer wrapper and put
-  `TiltCard` inside it — entrance and tilt compose independently. Applied to: Four
-  Pillars cards, Personal/Online Coaching visuals, Transformations cards, Corporate
-  Wellbeing's dark visual card.
-- `Counter.tsx` — scroll-triggered count-up. Parses the first numeric run out of a
-  sheet-driven string (`"50+"`, `"98%"`) and animates just that span, leaving prefix/
-  suffix text untouched; values with no digits render statically. Applied to Corporate
-  Wellbeing's 3 stat tiles. (Transformations has no numeric stat content yet — the
-  component is ready to reuse there the moment a `transform_stat_*` key exists.)
-- `HudHotspot.tsx` — pulsing gold dot, expands into a `.glass-luxury` detail card on
-  hover/tap. Applied over each Transformations/Visbody card photo, showing that card's
-  own name/story (no new content keys needed).
-- `GlobalEffects.tsx` — mounted once in `app/layout.tsx`, renders the fixed film-grain
-  overlay only. Purely decorative and `pointer-events: none`, so it can never block
-  interaction or break a page that fails to load it.
-
-**New CSS utilities (`app/globals.css`):**
-- `.glass-luxury` — frosted glass card (`backdrop-blur` + translucent white + soft
-  turquoise shadow). Used for Corporate stat tiles, Personal Coaching's "included" box,
-  Online Coaching's feature pills, and `HudHotspot`'s popover.
-- `.border-beam` — gold→turquoise gradient border sweep on hover, paired with
-  `.glass-luxury`/`TiltCard` cards via `border-beam` in the className.
-- `.text-metallic` — animated gold/turquoise clipped-gradient text, used on the
-  Corporate stat numbers.
-- `.btn-sheen` (pair with `hover:scale-105`) — metallic sheen sweep on primary CTAs
-  (Hero, both CTA bands, Corporate, Personal/Online Coaching buttons).
-- `.tilt-perspective` — CSS `perspective` for `TiltCard`.
-- `.grain-overlay` — fixed, `pointer-events: none`, inline-SVG noise texture at low
-  opacity + `mix-blend-mode: overlay`.
-- Hero section also got its own ambient cursor-tracking radial glow (inline in
-  `HeroSection.tsx`, via framer-motion `useMotionValue`/`useSpring` on `left`/`top` —
-  not the same as `.grain-overlay`, which is the separate always-on grain texture).
-
-**Fonts:** the v4 Athelas/Vanguard toggle was removed in v5 — see "Typography (v5)".
-
-**Verification:** `npm run build` and `npm run lint` clean; shipped in commit 972d4ce.
+## Design system (v6) — replaces the v4 "Luxury Motion Pass"
+The v4 layer (cursor spotlight, film grain, glassmorphism, 3D tilt, metallic sheen/text, border beams, HUD hotspots,
+✦ ornaments) was **removed** and its components deleted (`GlobalEffects`, `TiltCard`, `HudHotspot`). What exists now
+(rationale in `DESIGN.md`):
+- **Tokens:** `ink`, `paper`, `sea` colours; one radius `rounded-card`; one shadow `shadow-soft`. Gold = hairlines only,
+  amber = primary CTAs only. No hardcoded colours in new components. Missing-photo fallback gradients are the one
+  intentional exception (graceful degradation).
+- **Utilities (`globals.css`):** `.eyebrow`, `.h-section`, `.measure` (58ch), `.hairline`, global `:focus-visible` ring,
+  `.beam-ring` (now a plain 2px gold ring, Lightbox dock), `.shimmer-bg`. `section { will-change }` was removed
+  (it broke `position: sticky`); `<main>` uses `overflow-x-clip` (not `hidden`) for the same reason.
+- **Motion:** `components/ui/Reveal.tsx` → `useReveal()`, the only scroll reveal (reduced motion = final state).
+  `Counter` always renders the real value (SSR/no-JS/reduced motion) and only counts up from 0 after entering view.
+- **Hero:** word-by-word clipped wordmark reveal (`.hero-word`, a `<noscript>` rule in `layout.tsx` un-hides it), 24 s push-in on the
+  photo (scale only — never opacity on the LCP image), `HERO_VIDEO_URL` still works as an optional layer.
+- **Pillars:** `FourPillarsSection.tsx` — sticky stacking deck from `lg`, plain stack below; panel tones white / beige /
+  powder-pink / sea.
+- **Navbar:** dark text on `paper` (the hero is light now).
 
 ## Image Framing (v4.1)
 Every client photo is **portrait** (aspect 0.56–0.67), so the old `aspect-square` / `aspect-[3/4]`
@@ -299,7 +277,7 @@ Turquoise stays the brand/primary colour for everything non-CTA.
 EN `Movement · Nutrition · Community · Mindset`; the component splits on ` · `.
 **Contrast:** hero overlay `black/45→70`, hero text `white/90` + text-shadow, Pillar scrim `black/80 → 40 → 5`, a `black/45→transparent` scrim over the
 Personal/Online/My Story/EasyDiet photos (`z-[1]`), fallback label text `white/90`. **Nutrition icon:** Lucide `Salad` (replaces the 🍋 emoji) — badge over the
-EasyDiet photo, the large fallback icon, and (v5.1) the "Nutrition" feature pill in Online Coaching (`OnlineCoachingSection.tsx`, `ICONS[1]`, same `w-5 h-5` / turquoise as the others). (The 🍋 is still in `hero_button` copy — client text, untouched.)
+EasyDiet photo, the large fallback icon, and (v5.1) the "Nutrition" feature pill in Online Coaching (`OnlineCoachingSection.tsx`, `ICONS[1]`, same `w-5 h-5` / turquoise as the others). (The 🍋 was removed from `hero_button` in v6.)
 
 ## Transformations (v5 → v5.1)
 Slot 1 is **Braňo**, a featured full-width card using `public/transformation/Brano/{1,2,3}.jpeg` (`/transformation/Brano/N.jpeg`; `next/image`
@@ -309,15 +287,14 @@ Display order is before → after (`2, 3, 1`) — see `BRANO_PHOTOS` in `Transfo
 Slots 2–3 are **Tony** and **British ambassador** placeholders (gradient + person icon + "coming soon").
 **Keys are named, not numbered:** `transform_brano_*` (see v5.3 below), `transform_tony_*`, `transform_ambassador_*` (the old `transform_1..3_*` were removed), so stale numbered rows
 in the published Sheet are never read and cannot overwrite Braňo. There was never a "Martin" — the removed placeholders were Martina / Tomáš / Katarína.
-## Hero intro block (v5.3)
-`HeroSection.tsx` no longer renders the four paragraphs as one centered wall of text. **No wording changed; every text is still its own canonical sheet key:**
-1. `hero_paragraph_1` — lead statement (`text-lg sm:text-xl font-medium`).
-2. `hero_paragraph_2` — frosted callout card (`bg-white/10 backdrop-blur-md border-white/15`, amber left rule). `splitLead()` splits the *same* string at its first sentence end:
-   the first sentence ("Nie som tréner pre každého.") becomes the card's Oswald heading, the remainder is the body. If a Sheet edit has only one sentence, the whole text is the body.
-3. `hero_paragraph_3` — shown as a caption **and** summarised by four icon pills (Lucide `UserCheck`, `Salad`, `Activity`, `Users`) from **new flat keys `hero_pill_1..4`**
-   (SK: Individuálny coaching · Výživa na mieru · Merania Visbody · Podpora & komunita). Pills are short labels, not part of the client's paragraph, so they live in their own keys.
-4. `hero_paragraph_4` — italic pull-quote with an amber left rule; `hero_welcome` — outlined amber signature badge ("Vitaj v La Bella Vita.").
-The staggered entrance delays run 0.8 → 1.25 s; the CTA button follows at 1.4 s. (`s` regex flag is not allowed by this tsconfig target — use `[\s\S]`.)
+## Hero (v5.3 → v6)
+Two parts, no words changed, every text still its own canonical key. **Opening** (≥ `md`: two columns, photo bleeding right at
+100svh; below: wordmark → portrait → copy): tagline (`hero.tagline`), wordmark (`hero.headline`, one word per line),
+`hero_subheadline`, lead `hero_paragraph_1`, amber CTA (`hero_button`), "Scroll" label. **Editorial band** below it: `hero_paragraph_2`
+(first sentence via `splitLead()` becomes the Oswald statement, the rest the body), `hero_paragraph_3` + the four `hero_pill_1..4`
+as a plain icon list, `hero_paragraph_4` as an italic quote with a gold rule, `hero_welcome` as a quiet signature.
+**`hero_button` has no 🍋** — removed from `messages/*.json`, and `HeroSection.tsx` strips it at render time because the published
+Sheet cell still contained it (delete the strip once the cell is edited). `s` regex flag is not allowed by this tsconfig target — use `[\s\S]`.
 
 ## Transformations (v5.3) — Braňo story + reusable modal
 - **Sheet keys (flat, canonical, SK+EN fallbacks in `messages/*.json`):** `transform_brano_name`, `_title`, `_subtitle`, `_teaser`, `_p1`, `_p2`, `_p3`, `_result`
@@ -403,7 +380,8 @@ Client-supplied photos, renamed from their original Slovak filenames (which had 
 | `2. Výživa.jpg` | `/images/02-vyziva.jpg` | `FourPillarsSection.tsx` — NUTRIZIONE card |
 | `3. Komunita.jpg` | `/images/03-komunita.jpg` | `FourPillarsSection.tsx` — COMUNITÀ card |
 | `4. Nastavenie mysle.jpg` | `/images/04-nastavenie-mysle.jpg` | `FourPillarsSection.tsx` — MENTALITÀ card |
-| `5. Môj príbeh.jpg` | `/images/05-moj-pribeh.jpg` | `MyStorySection.tsx` — portrait |
+| `5. Môj príbeh.jpg` (arms open on the bar) | `/images/00-hero-alessandro.jpg` | `HeroSection.tsx` — hero portrait (LCP, `priority`) |
+| new photo, bench + two 42.5 kg dumbbells (v6) | `/images/05-moj-pribeh.jpg` | `MyStorySection.tsx` — portrait (1333×2000) |
 | `6. Individuálny prístup.jpg` | `/images/06-individualny-pristup.jpg` | `PersonalCoachingSection.tsx` — visual |
 | `7. Trainerize.jpg` | `/images/07-trainerize.jpg` | `OnlineCoachingSection.tsx` — visual |
 | `8. Jedlo ako radosť, nie ako trest.jpg` | `/images/08-jedlo-ako-radost.jpg` | `FoodEasyDietSection.tsx` — visual |

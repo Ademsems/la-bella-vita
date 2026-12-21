@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import GlobalEffects from "@/components/ui/GlobalEffects";
 import "./globals.css";
 
 // Both families are SIL OFL-licensed (free to self-host). Files live in app/fonts/ as
@@ -47,7 +46,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="sk" className={`${oswald.variable} ${googleSans.variable}`}>
       <body>
-        <GlobalEffects />
+        <noscript>
+          <style>{".hero-word{transform:none!important}"}</style>
+        </noscript>
         {children}
       </body>
     </html>

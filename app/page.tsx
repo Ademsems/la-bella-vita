@@ -53,7 +53,7 @@ export default async function Home() {
 
   return (
     <I18nProvider contentSk={contentSk} contentEn={contentEn}>
-      <main className="overflow-x-hidden bg-white">
+      <main className="overflow-x-clip bg-white">
         <Navbar />
         <HeroSection />
         <WhatIsLBVSection />

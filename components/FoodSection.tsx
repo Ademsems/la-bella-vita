@@ -2,9 +2,11 @@
 
 import { motion } from "framer-motion";
 import { useT } from "@/lib/i18n";
+import { useReveal } from "@/components/ui/Reveal";
 // Replaced by FoodEasyDietSection — kept to avoid orphan file errors
 
 export default function FoodSection() {
+  const rv = useReveal();
   const { t } = useT("food");
 
   // Heading may contain \n for a two-line display
@@ -17,13 +19,10 @@ export default function FoodSection() {
 
           {/* Image — left */}
           <motion.div
-            initial={{ opacity: 0, x: -48 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
+            {...rv}
           >
             <div
-              className="relative w-full rounded-3xl overflow-hidden shadow-xl"
+              className="relative w-full rounded-card overflow-hidden shadow-soft"
               style={{ aspectRatio: "4/5" }}
             >
               <div className="absolute inset-0 bg-gradient-to-br from-[#f0e0c8] via-[#e8d0b0] to-[#F4D7D0] flex items-center justify-center">
@@ -44,16 +43,13 @@ export default function FoodSection() {
 
           {/* Text — right */}
           <motion.div
-            initial={{ opacity: 0, x: 48 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
+            {...rv}
           >
-            <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-4">
+            <p className="eyebrow mb-4">
               {t("tag")}
             </p>
 
-            <h2 className="font-heading text-4xl md:text-5xl font-semibold text-gray-900 leading-tight mb-8">
+            <h2 className="h-section mb-8">
               {headingLines.map((line, i) => (
                 <span key={i}>{line}{i < headingLines.length - 1 && <br />}</span>
               ))}

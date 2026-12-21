@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useT, useContent } from "@/lib/i18n";
 import { useState } from "react";
 import Lightbox, { type LightboxImage } from "@/components/ui/Lightbox";
+import { useReveal } from "@/components/ui/Reveal";
 
 type Category = string;
 
@@ -73,6 +74,7 @@ const TILE_GRADIENTS = [
 ];
 
 export default function CommunitySection() {
+  const rv = useReveal();
   const { t, tRaw } = useT("community");
   const c = useContent();
   const filters = tRaw("filters") as string[];
@@ -114,16 +116,13 @@ export default function CommunitySection() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          {...rv}
           className="text-center mb-4"
         >
-          <p className="font-inter text-xs text-turquoise font-semibold uppercase tracking-[0.2em] mb-3">
+          <p className="eyebrow mb-3">
             {t("tag")}
           </p>
-          <h2 className="font-heading text-5xl md:text-6xl font-semibold text-gray-900">
+          <h2 className="h-section">
             {t("heading")}
           </h2>
           <p className="mt-4 font-inter text-gray-600 text-lg font-light italic max-w-xl mx-auto">
@@ -142,7 +141,7 @@ export default function CommunitySection() {
               onClick={() => selectFilter(f)}
               className={`font-inter text-sm px-5 py-2 rounded-full border transition-all duration-250 ${
                 active === f
-                  ? "bg-turquoise text-white border-turquoise shadow-sm"
+                  ? "bg-turquoise text-white border-turquoise shadow-soft"
                   : "bg-white text-gray-600 border-champagne hover:border-turquoise/50 hover:text-turquoise"
               }`}
             >
@@ -165,7 +164,7 @@ export default function CommunitySection() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.4, ease: "easeOut", delay: Math.min(i, 8) * 0.05 }}
-                  className="relative aspect-[3/4] rounded-2xl overflow-hidden shimmer-bg group cursor-zoom-in hover:scale-[1.02] transition-transform duration-400"
+                  className="relative aspect-[3/4] rounded-card overflow-hidden shimmer-bg group cursor-zoom-in transition-transform duration-400"
                 >
                   <div className={`w-full h-full bg-gradient-to-br ${TILE_GRADIENTS[i % TILE_GRADIENTS.length]} relative`}>
                     {!failed && (
@@ -174,7 +173,7 @@ export default function CommunitySection() {
                         alt={altFor(photo)}
                         fill
                         sizes="(min-width: 768px) 33vw, 50vw"
-                        className="object-cover object-[center_15%] transition-transform duration-700 group-hover:scale-[1.04]"
+                        className="object-cover object-[center_15%] transition-transform duration-700"
                         onError={() => setFailedPhotos((f) => ({ ...f, [photo.id]: true }))}
                       />
                     )}
@@ -182,7 +181,7 @@ export default function CommunitySection() {
                       type="button"
                       aria-label={`${lightboxLabels?.open ?? ""} — ${photo.category}`}
                       onClick={() => setLightboxIndex(filtered.indexOf(photo))}
-                      className="absolute inset-0 z-10 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                      className="absolute inset-0 z-10 rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                     />
                     <div className="absolute top-3 left-3 z-[5] bg-white/80 backdrop-blur-sm rounded-full px-3 py-1">
                       <span className="font-inter text-[10px] font-semibold text-turquoise tracking-wide uppercase">
@@ -201,7 +200,7 @@ export default function CommunitySection() {
                         </div>
                       </div>
                     )}
-                    <div className="absolute inset-0 rounded-2xl border border-transparent group-hover:border-gold/40 transition-all duration-400 pointer-events-none z-[11]" />
+                    <div className="absolute inset-0 rounded-card border border-transparent group-hover:border-gold/40 transition-all duration-400 pointer-events-none z-[11]" />
                   </div>
                 </motion.div>
               );
@@ -216,7 +215,7 @@ export default function CommunitySection() {
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="group font-inter text-sm font-medium px-7 py-3 rounded-full border border-gold/60 text-gray-700 bg-white hover:border-turquoise hover:text-turquoise hover:shadow-md hover:shadow-turquoise/15 transition-all duration-300"
+              className="group font-inter text-sm font-medium px-7 py-3 rounded-full border border-gold/60 text-gray-700 bg-white hover:border-turquoise hover:text-turquoise hover:shadow-soft transition-all duration-300"
             >
               {expanded ? t("showLess") : `${t("showMore")} (+${hiddenCount})`}
             </button>
